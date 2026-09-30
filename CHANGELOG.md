@@ -6,6 +6,47 @@ Versionamento em [semver](https://semver.org): a versão do pool vive em
 dela — ver a seção "Versões" do [README](README.md). Cada versão do pool
 vira uma tag git (`vX.Y.Z`).
 
+## [Pool 0.10.0] - 2026-09-30
+
+### Adicionado
+
+- **`ms-us-generator` 0.1.0: nova ferramenta, etapa de especificação.**
+  Gera uma ou mais histórias de usuário a partir de ticket de board (via
+  `ms-context-raw-generator`), arquivo ou texto: narrativa, contexto, fora
+  de escopo, critérios de aceite em Gherkin, regras, RNF, telas e
+  mensagens, rastreabilidade, dependências, lacunas e Definition of Ready,
+  num template embutido. Uma US por persona + capacidade, em
+  `temp/us/us-<número>-<seq>-<título>.md`. Por script: o `<número>`
+  (`id.sh`), nomes e limpeza na regeneração (`us-files.sh`, que apaga as
+  US antigas daquele número para nenhuma ficar órfã) e os metadados
+  vindos do board (`meta-init.sh`: prioridade mapeada para
+  Must/Should/Could, plataforma pelas labels, épico, autor pelo git) em
+  `us-<número>-meta.json`; o que ninguém achou fica em branco.
+- **Instalador resolve dependências entre skills.** `metadata.requires`
+  no `SKILL.md` declara as skills do pool que uma ferramenta chama;
+  instalar a ferramenta instala as dependências junto, em cadeia, e o
+  `--doctor` aponta skill instalada sem a skill de que depende.
+- **`ms-context-raw-generator` 0.3.0: `raw/metadata.json`.** Os três
+  providers (ClickUp, Jira, Linear) gravam os campos estruturados do
+  ticket nas mesmas chaves (status, prioridade, responsáveis, autor,
+  épico/pai, labels, datas). Higienizado e escaneado como o resto do que
+  vem do board; cache anterior sem o arquivo é refeito.
+
+### Alterado
+
+- **`ms-prd-generator` 0.2.0: PRD em EARS montado a partir das US.**
+  `--ticket`, `--file` e `--text` passam pelo `ms-us-generator`, com o
+  mesmo número; `--us <número>` usa US já existentes. Template de 17
+  seções embutido, com cada critério de aceite de cada US virando ao
+  menos um critério EARS com origem declarada e matriz de
+  rastreabilidade. Palavras-chave EARS em inglês (`WHEN`, `WHILE`,
+  `IF … THEN`, `WHERE`, `SHALL`), as que o `validate_spec.py` do
+  `tlc-spec-driven` reconhece; referência em `references/ears.md`. O
+  formato anterior do PRD sai, sem modo legado.
+- `scripts/prd-number.sh` vira `scripts/id.sh`, idêntico nas duas skills;
+  o sequencial para texto (`seqNNN`) passa a olhar `temp/us/` e
+  `temp/prd/` juntos.
+
 ## [Pool 0.9.0] - 2026-09-21
 
 ### Adicionado

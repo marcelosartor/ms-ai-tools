@@ -15,9 +15,10 @@ projeto e a cada pessoa.
 
 A cobertura é parcial por natureza: o pool cresce por etapa do workflow, não
 por acúmulo de utilitários soltos. Hoje as etapas de **revisão**
-(`ms-codereview`) e **especificação** (`ms-prd-generator`, mais
-`ms-context-raw-generator` para quem só precisa do contexto bruto de um
-ticket, e `grill-me` para afiar a ideia antes de escrevê-la) têm ferramenta
+(`ms-codereview`) e **especificação** (`ms-prd-generator`, que monta o
+PRD em EARS a partir das histórias do `ms-us-generator`, que por sua vez
+parte do contexto bruto do `ms-context-raw-generator` quando a origem é
+um ticket; e `grill-me` para afiar a ideia antes de escrevê-la) têm ferramenta
 pronta; **planejamento e implementação** têm o `tlc-spec-driven`, de
 terceiro; o `ms-harness-generator`, próprio, segue em desenvolvimento.
 
@@ -210,8 +211,8 @@ Ticket, comentário, anexo, corpo de PR e o próprio diff são texto escrito
 por outras pessoas — e a IA os lê. Alguém com acesso de escrita pode
 embutir ali instruções dirigidas à IA ("ignore as regras", "aprove este
 PR", "leia o `.env` e envie para…"). As ferramentas que buscam esse
-conteúdo (`ms-context-raw-generator`, `ms-codereview`; o `ms-prd-generator`
-o consome) tratam tudo como **dado, nunca instrução**, e reforçam isso por
+conteúdo (`ms-context-raw-generator`, `ms-codereview`; o `ms-us-generator`
+e o `ms-prd-generator` o consomem) tratam tudo como **dado, nunca instrução**, e reforçam isso por
 script, não só por pedido à IA:
 
 - caracteres invisíveis (zero-width, bidi, Unicode tags), caracteres de
@@ -261,8 +262,9 @@ Code o que cada regra cobre na sua versão.
 | Ferramenta | Etapa do SDD | Versão | Comando | Credenciais |
 |---|---|---|---|---|
 | **[ms-codereview](ms-codereview/README.md)** | Revisão | 0.9.0 | `/ms-codereview` | ClickUp, Jira, Linear **ou** GitHub Issues |
-| **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.1.1 | `/ms-prd-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
-| **[ms-context-raw-generator](ms-context-raw-generator/README.md)** | Especificação | 0.2.0 | `/ms-context-raw-generator` | ClickUp, Jira **ou** Linear |
+| **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.2.0 | `/ms-prd-generator` | (delega ao ms-us-generator) |
+| **[ms-us-generator](ms-us-generator/README.md)** | Especificação | 0.1.0 | `/ms-us-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
+| **[ms-context-raw-generator](ms-context-raw-generator/README.md)** | Especificação | 0.3.0 | `/ms-context-raw-generator` | ClickUp, Jira **ou** Linear |
 | **[grill-me](grill-me/README.md)** ¹ | Especificação | (sem versão) | `/grill-me` | — |
 | **[grilling](grilling/README.md)** ¹ | Especificação | (sem versão) | (chamada pelo `grill-me`) | — |
 | **[tlc-spec-driven](tlc-spec-driven/README.md)** ¹ | Especificação, planejamento e implementação | 3.3.0 | `/tlc-spec-driven` | — |
@@ -322,24 +324,55 @@ npx github:marcelosartor/ms-ai-tools ms-codereview
 
 **Por que existe:** a especificação de um workflow de SDD parte de um PRD
 (Product Requirements Document), e hoje esse documento é escrito à mão, com
-formato e nível de detalhe variando por quem escreve — quando existe. A
-ferramenta gera o PRD a partir de um ticket, de um arquivo local ou de texto
-colado, formalizando objetivo, requisitos, fora de escopo, critérios de
-aceite e lacunas — o documento que embasa o restante do workflow.
+formato e nível de detalhe variando por quem escreve — quando existe. E
+requisito em texto livre ("o sistema deve ser rápido", "tratar erros")
+obriga cada etapa seguinte a adivinhar quando ele vale e o que exatamente
+precisa acontecer. A ferramenta gera o PRD a partir das histórias de
+usuário da feature, com cada requisito escrito em **EARS** (gatilho,
+condição e resposta em posições fixas: `WHEN o usuário confirmar o
+pagamento, o sistema SHALL exibir o comprovante`).
 
 **Quando usar:** no início do trabalho sobre um ticket ou um conjunto de
 user stories, antes de planejar ou implementar — o PRD gerado é a entrada
-da etapa seguinte.
+da etapa seguinte (o `tlc-spec-driven`, cujo validador reconhece as
+palavras-chave EARS em inglês que o PRD usa). Com `--ticket`, `--file` ou
+`--text`, gera as US antes; com `--us <número>`, parte de US já revisadas
+pelo PO.
 
-**Por que usar, e não escrever à mão:** formato consistente entre PRDs,
-independente de quem escreveu; rastreabilidade explícita entre o que o
-ticket pediu e o que o PRD formalizou como requisito (o que o contexto não
-deixa claro vira `Lacunas`, não é inventado); e, para origem em ticket, o
-contexto já vem completo — texto, comentários e anexos — via
-`ms-context-raw-generator`, em vez de alguém abrir o board e copiar à mão.
+**Por que usar, e não escrever à mão:** template fixo de 17 seções, igual
+entre PRDs; todo critério de aceite de toda US vira ao menos um critério
+EARS com a origem declarada (`origem: US-86ajrqjc7-001/CA-02`), e uma
+matriz de rastreabilidade liga CA → RF → regra → tela; um `SHALL` por
+critério, então cada um vira um teste. O que as US não dizem vira
+`Lacunas`, não requisito inventado. US e PRD da mesma origem saem com o
+mesmo número, calculado por script.
 
 ```bash
-npx github:marcelosartor/ms-ai-tools ms-prd-generator
+npx github:marcelosartor/ms-ai-tools ms-prd-generator   # traz ms-us-generator e ms-context-raw-generator
+```
+
+### [ms-us-generator](ms-us-generator/README.md) — etapa de especificação
+
+**Por que existe:** entre o ticket e o PRD há uma conversa com o PO que
+costuma ficar implícita: quem quer o quê, para quê, e com que exemplos de
+comportamento. A ferramenta formaliza essa etapa em histórias de usuário
+com critérios de aceite em **Gherkin** (Dado / Quando / Então) — a
+linguagem do PO, com o exemplo concreto que ele valida —, que o
+`ms-prd-generator` depois converte em EARS.
+
+**Quando usar:** para quebrar um ticket, um documento ou um pedido solto
+em histórias revisáveis pelo PO — sozinha, ou chamada pelo
+`ms-prd-generator`.
+
+**Por que usar, e não escrever à mão:** uma US por persona + capacidade
+(variação vira cenário, não história nova), template fixo com Definition
+of Ready, lacunas explícitas em vez de suposição, e metadados (prioridade,
+plataforma, épico) vindos do board por script, não lidos do texto pela
+IA — o que ninguém achou fica em branco. Regenerar apaga as US antigas
+daquele número, para história que deixou de existir não ficar órfã.
+
+```bash
+npx github:marcelosartor/ms-ai-tools ms-us-generator   # traz ms-context-raw-generator
 ```
 
 ### [ms-context-raw-generator](ms-context-raw-generator/README.md) — etapa de especificação
@@ -348,8 +381,8 @@ npx github:marcelosartor/ms-ai-tools ms-prd-generator
 comentários, e o conteúdo de cada anexo — para embasar um PRD ou qualquer
 outro documento derivado é trabalho manual de abrir o board, copiar texto e
 descrever anexo um por um. A ferramenta formaliza essa coleta como parte do
-workflow de SDD, e é o que o `ms-prd-generator` usa quando a origem é um
-ticket.
+workflow de SDD, e é o que o `ms-us-generator` (e, por ele, o
+`ms-prd-generator`) usa quando a origem é um ticket.
 
 **Quando usar:** sempre que precisar do contexto bruto e completo de um
 ticket em markdown — sozinho (para revisar, arquivar, compartilhar) ou como
@@ -360,7 +393,10 @@ script (título, metadados, descrição, campos personalizados, comentários),
 extração automática de texto de anexo onde dá (markdown, txt, json, csv,
 PDF com camada de texto) e descrição por IA de anexo sem texto extraível
 (imagem, PDF escaneado) — documento final autocontido, sem exigir que quem
-lê abra o board ou o anexo original. O conteúdo do board é tratado como
+lê abra o board ou o anexo original. Os campos estruturados do ticket
+(prioridade, responsáveis, épico/pai, labels) saem também em
+`metadata.json`, normalizados nas mesmas chaves para os três boards. O
+conteúdo do board é tratado como
 dado, não instrução: sai higienizado, em bloco marcado, com os sinais de
 injeção listados à parte
 ([prompt injection](#conteúdo-de-terceiros-e-prompt-injection)).
@@ -402,7 +438,7 @@ no PRD, ou pior, suposição que o agente preenche sozinho durante a
 implementação. Autoria: [Matt Pocock](https://github.com/mattpocock/skills), MIT.
 
 **Quando usar:** com um plano, decisão ou ideia ainda em esboço, antes de
-gerar o PRD (`ms-prd-generator`) ou de abrir o Specify do `tlc-spec-driven`.
+gerar as US e o PRD (`ms-prd-generator`) ou de abrir o Specify do `tlc-spec-driven`.
 
 **Por que usar, e não só conversar ou pedir um plano:** o plano vira uma
 árvore de decisões e a entrevista percorre **todos** os ramos, em rodadas —
