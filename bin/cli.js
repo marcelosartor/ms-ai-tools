@@ -101,24 +101,74 @@ const POOL_VERSION = require('../package.json').version;
 // distribuição da claude.ai e da API —, e `metadata` é o mapa livre que a
 // especificação reserva justamente para dado de catálogo como este.
 //
-// Parser deliberadamente pequeno: só o que basta para achar metadata.version,
-// para o instalador não carregar uma dependência de YAML.
-function skillVersion(skillMd) {
-  if (!isFile(skillMd)) return null;
+// Parser deliberadamente pequeno: só o que basta para achar metadata.version
+// e metadata.requires, para o instalador não carregar uma dependência de YAML.
+function metadataLines(skillMd) {
+  if (!isFile(skillMd)) return [];
   const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(fs.readFileSync(skillMd, 'utf8'));
-  if (!fm) return null;
+  if (!fm) return [];
   const linhas = fm[1].split(/\r?\n/);
   const i = linhas.findIndex((l) => /^metadata:\s*$/.test(l));
-  if (i === -1) return null;
+  if (i === -1) return [];
+  const bloco = [];
   for (const l of linhas.slice(i + 1)) {
     if (/^\S/.test(l)) break; // saiu do bloco indentado
+    bloco.push(l);
+  }
+  return bloco;
+}
+
+function skillVersion(skillMd) {
+  for (const l of metadataLines(skillMd)) {
     const m = /^\s+version:\s*["']?([^"'\s]+)["']?\s*$/.exec(l);
     if (m) return m[1];
   }
   return null;
 }
 
+// metadata.requires: outras ferramentas do pool sem as quais esta não
+// funciona (ex.: ms-prd-generator chama ms-us-generator). Aceita lista em
+// linha (`requires: [a, b]`) ou em bloco (`requires:` + `- a`).
+function skillRequires(skillMd) {
+  const bloco = metadataLines(skillMd);
+  const i = bloco.findIndex((l) => /^\s+requires:/.test(l));
+  if (i === -1) return [];
+  const limpa = (x) => x.trim().replace(/^["']|["']$/g, '');
+  const emLinha = /^\s+requires:\s*\[(.*)\]\s*$/.exec(bloco[i]);
+  if (emLinha) return emLinha[1].split(',').map(limpa).filter(Boolean);
+  const itens = [];
+  for (const l of bloco.slice(i + 1)) {
+    const m = /^\s+-\s*(.+?)\s*$/.exec(l);
+    if (!m) break;
+    itens.push(limpa(m[1]));
+  }
+  return itens;
+}
+
 const versionOf = (dir) => skillVersion(path.join(dir, 'SKILL.md'));
+const requiresOf = (dir) => skillRequires(path.join(dir, 'SKILL.md'));
+
+// Fecha a lista pedida com as dependências declaradas, em cadeia, cada
+// dependência antes de quem depende dela. Devolve também quem puxou cada
+// ferramenta que não foi pedida, para o relatório dizer por que ela entrou.
+function resolveRequires(pedidas) {
+  const ordem = [];
+  const puxadaPor = new Map();
+  const visitando = new Set();
+  const visitar = (t, por) => {
+    if (ordem.includes(t)) return;
+    if (visitando.has(t)) return; // ciclo: a ordem fica como está, sem laço
+    visitando.add(t);
+    for (const d of requiresOf(path.join(ROOT, t))) {
+      if (!pedidas.includes(d) && !puxadaPor.has(d)) puxadaPor.set(d, t);
+      visitar(d, t);
+    }
+    visitando.delete(t);
+    ordem.push(t);
+  };
+  for (const t of pedidas) visitar(t);
+  return { ordem, puxadaPor };
+}
 const rotulo = (v) => (v ? `v${v}` : 'sem versão');
 
 function discover() {
@@ -192,6 +242,19 @@ function doctor() {
     const achado = which(bin);
     linha(!!achado, bin, para, achado);
     if (!achado) faltando.push([bin, como]);
+  }
+
+  // Skill instalada sem a skill de que depende só falha na hora de usar;
+  // melhor dizer aqui.
+  const instaladas = discover().filter((t) => isDir(path.join(SKILLS_DIR, t)));
+  for (const t of instaladas) {
+    for (const d of requiresOf(path.join(SKILLS_DIR, t))) {
+      if (isDir(path.join(SKILLS_DIR, d))) continue;
+      if (!faltando.some(([b]) => b === d)) {
+        linha(false, d, `requerida por ${t}`, `não instalada em ${SKILLS_DIR}`);
+        faltando.push([d, `npx github:marcelosartor/ms-ai-tools ${d}`]);
+      }
+    }
   }
 
   if (faltando.length) {
@@ -484,10 +547,13 @@ async function escolherProvider(tools, escolhido) {
   return true;
 }
 
-async function install(tools, comDeps, comBackup) {
+async function install(tools, puxadaPor, comDeps, comBackup) {
   console.log(`ms-ai-tools v${POOL_VERSION} — instalando em ${SKILLS_DIR}:`);
   let ok = true;
-  for (const t of tools) ok = installOne(t, comBackup) && ok;
+  for (const t of tools) {
+    if (puxadaPor.has(t)) console.log(`  (${t}: dependência de ${puxadaPor.get(t)})`);
+    ok = installOne(t, comBackup) && ok;
+  }
 
   console.log('\ndependências:');
   if (comDeps) {
@@ -546,13 +612,21 @@ async function main() {
     return process.exit(2);
   }
 
-  const tools = rest.length ? rest : discover();
-  if (tools.length === 0) {
+  const pedidas = rest.length ? rest : discover();
+  if (pedidas.length === 0) {
     console.error(`nenhuma ferramenta encontrada em ${ROOT}`);
     return process.exit(1);
   }
+  const { ordem: tools, puxadaPor } = resolveRequires(pedidas);
+  // nome pedido e desconhecido continua sendo reportado por installOne;
+  // aqui só a dependência declarada que não veio no pacote
+  const semPacote = tools.find((t) => puxadaPor.has(t) && !isFile(path.join(ROOT, t, 'SKILL.md')));
+  if (semPacote) {
+    console.error(`${semPacote} é dependência de ${puxadaPor.get(semPacote)}, mas não está no pacote`);
+    return process.exit(1);
+  }
   SKILLS_DIR = await escolherDestino(opts);
-  let ok = await install(tools, comDeps, comBackup);
+  let ok = await install(tools, puxadaPor, comDeps, comBackup);
   avisarSombra(tools);
   ok = (await escolherProvider(tools, opts.provider)) && ok;
   fecharPerguntas();

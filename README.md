@@ -101,7 +101,13 @@ pula a etapa; `--deps` faz só ela.
 qualquer forma, e o terceiro só é exigido pelo `tlc-spec-driven`
 (biblioteca padrão, nada de `pip`). O `perl` higieniza o texto de terceiros
 nas ferramentas de board e de PR; sem ele a higienização é pulada e
-registrada. O instalador termina reportando o estado dos cinco.
+registrada. O instalador termina reportando o estado dos cinco — e de
+qualquer skill do pool instalada sem a skill de que ela depende (ver
+`metadata.requires` em [Adicionar uma ferramenta](#adicionar-uma-ferramenta)).
+
+Instalar uma ferramenta que chama outra instala as duas:
+`npx github:marcelosartor/ms-ai-tools ms-prd-generator` traz também
+`ms-us-generator` e `ms-context-raw-generator`.
 
 Confira com `/skills` numa sessão do Claude Code.
 
@@ -539,6 +545,20 @@ metadata:
 
 Ferramenta sem `metadata.version` continua instalando — o instalador a mostra
 como "sem versão".
+
+Ferramenta que chama outra do pool declara isso em `metadata.requires`:
+
+```yaml
+metadata:
+  version: 0.2.0
+  requires: [ms-us-generator]
+```
+
+Pedir a instalação dela instala as dependências junto, em cadeia (o
+`ms-us-generator`, por sua vez, puxa o `ms-context-raw-generator`), e o
+`--doctor` aponta skill instalada sem a skill de que depende. A skill
+continua avisando e parando em tempo de execução se a dependência sumir —
+o `requires` evita o erro, não substitui a checagem.
 
 O `.npmignore` não é decorativo: ao empacotar, o npm usa o `.gitignore` de um
 diretório só quando não há `.npmignore` nele — e avisa. Sem os dois, um `.env`
