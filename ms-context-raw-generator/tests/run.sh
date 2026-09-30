@@ -119,6 +119,47 @@ run_fetch "$d" 86abc123 --provider clickup --refresh >/dev/null 2>&1
 assert_eq "ticket limpo não gera sinal" "0" "$(jq -r .injection_signals "$status")"
 assert_ok "ticket limpo continua marcado" bash -c "head -1 '$raw/ticket.md' | grep -q '^<dado-nao-confiavel '"
 
+echo "-- metadata.json --"
+
+cat > "$FIX/task.json" <<'JSON'
+{"id":"86abc123","name":"Ticket meta","url":"u","status":{"status":"open"},"priority":{"priority":"high"},
+ "assignees":[{"username":"ana"}],"creator":{"username":"bia"},"parent":"86pai","tags":[{"name":"mobile"}],
+ "date_created":"1700000000000","date_updated":null,"description":"x","custom_fields":[],"attachments":[]}
+JSON
+run_fetch "$d" 86abc123 --provider clickup --refresh >/dev/null 2>&1
+meta="$raw/metadata.json"
+assert_eq "clickup: prioridade" "high" "$(jq -r .prioridade "$meta")"
+assert_eq "clickup: épico = pai" "86pai" "$(jq -r .epico "$meta")"
+assert_eq "clickup: labels = tags" "mobile" "$(jq -r '.labels | join(",")' "$meta")"
+assert_eq "clickup: data em ISO" "2023-11-14T22:13:20Z" "$(jq -r .criado "$meta")"
+assert_eq "clickup: data ausente sai null" "null" "$(jq -r .atualizado "$meta")"
+
+rm -f "$meta"
+out="$(run_fetch "$d" 86abc123 --provider clickup 2>&1)"
+assert_ok "cache sem metadata.json é refeito" test -s "$meta"
+
+# jira e linear: só o jq do provider, sobre um ticket.json de exemplo
+provider_meta() { # $1=provider $2=ticket.json -> imprime o metadata.json
+  local r="$WORK/meta-$1"; mkdir -p "$r"; cp "$2" "$r/ticket.json"
+  ( RAW="$r"; JIRA_BASE_URL="https://x.atlassian.net"; . "$SKILL_DIR/scripts/providers/$1.sh"; "$1_metadata" )
+  cat "$r/metadata.json"
+}
+cat > "$WORK/jira.json" <<'JSON'
+{"key":"ABC-1","fields":{"summary":"S","status":{"name":"To Do"},"priority":{"name":"Medium"},
+ "assignee":null,"reporter":{"displayName":"Rui"},"parent":{"key":"ABC-0"},"labels":["web"],"created":"c","updated":"u"}}
+JSON
+j="$(provider_meta jira "$WORK/jira.json")"
+assert_eq "jira: url" "https://x.atlassian.net/browse/ABC-1" "$(jq -r .url <<<"$j")"
+assert_eq "jira: sem responsável sai []" "0" "$(jq -r '.responsaveis | length' <<<"$j")"
+assert_eq "jira: épico = parent" "ABC-0" "$(jq -r .epico <<<"$j")"
+cat > "$WORK/linear.json" <<'JSON'
+{"data":{"issue":{"identifier":"ENG-1","title":"T","priorityLabel":"No priority","assignee":{"name":"Leo"},
+ "creator":{"name":"Leo"},"parent":null,"project":{"name":"Checkout"},"labels":{"nodes":[{"name":"api"}]}}}}
+JSON
+l="$(provider_meta linear "$WORK/linear.json")"
+assert_eq "linear: 'No priority' sai null" "null" "$(jq -r .prioridade <<<"$l")"
+assert_eq "linear: sem pai, épico = projeto" "Checkout" "$(jq -r .epico <<<"$l")"
+
 echo
 echo "$PASS ok, $FAIL falhas"
 [ "$FAIL" -eq 0 ]

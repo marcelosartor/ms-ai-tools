@@ -148,3 +148,20 @@ jira_attachments() {
     auth: true
   } ]' "$RAW/ticket.json" > "$RAW/attachments.json"
 }
+
+jira_metadata() {
+  jq '{
+    board: "jira",
+    id: (.key // null),
+    titulo: (.fields.summary // null),
+    url: (if .key then $base + "/browse/" + .key else null end),
+    status: (.fields.status.name // null),
+    prioridade: (.fields.priority.name // null),
+    responsaveis: ([.fields.assignee.displayName // empty]),
+    autor: (.fields.reporter.displayName // .fields.creator.displayName // null),
+    epico: (.fields.parent.key // null),
+    labels: (.fields.labels // []),
+    criado: (.fields.created // null),
+    atualizado: (.fields.updated // null)
+  }' --arg base "$JIRA_BASE_URL" "$RAW/ticket.json" > "$RAW/metadata.json"
+}

@@ -12,7 +12,7 @@ dá. O resultado é autocontido — quem o lê não precisa abrir o board.
 
 Pensada para ser a base do fluxo de Spec-Driven Development (SDD) do pool
 [ms-ai-tools](../README.md): outra ferramenta da etapa de especificação
-(`ms-prd-generator`) a chama para montar o contexto que vai virar PRD, mas
+(`ms-us-generator`, chamada pelo `ms-prd-generator`) a chama para montar o contexto que vai virar PRD, mas
 ela também roda sozinha, quando o que se quer é só o dossiê do ticket.
 
 A coleta (busca no board, download de anexo, extração de texto puro/PDF) é
@@ -36,7 +36,11 @@ Exemplos:
 
 Grava em `temp/<ticket>/context-raw/context-raw-<ticket>.md`, na raiz do
 projeto onde a skill está rodando (não no pool). Os dados brutos da coleta
-ficam ao lado, em `temp/<ticket>/context-raw/raw/`.
+ficam ao lado, em `temp/<ticket>/context-raw/raw/` — entre eles
+`metadata.json`, com os campos estruturados do ticket normalizados nas
+mesmas chaves para os três boards (status, prioridade, responsáveis,
+autor, épico/pai, labels, datas). É dele que o `ms-us-generator` tira os
+metadados das US sem depender da IA ler o texto.
 
 Rodar de novo para o mesmo ticket, sem `--refresh`, pergunta se você quer
 reaproveitar o que já foi gerado ou buscar tudo de novo.
@@ -83,7 +87,9 @@ bash ms-context-raw-generator/tests/run.sh
 
 Bash puro, com um `curl` falso no `PATH`: roda o script de verdade contra
 um ClickUp de mentira com um ticket carregado de injeção e confere a
-higienização, os blocos marcados, os sinais e o cache.
+higienização, os blocos marcados, os sinais e o cache — e o
+`metadata.json` dos três providers (ClickUp pelo script inteiro; Jira e
+Linear pelo `jq` do provider sobre um `ticket.json` de exemplo).
 
 ### Configuração
 

@@ -133,3 +133,21 @@ linear_attachments() {
           )
       ' > "$RAW/attachments.json" 2>/dev/null || echo '[]' > "$RAW/attachments.json"
 }
+
+linear_metadata() {
+  # priorityLabel "No priority" é a ausência de prioridade no Linear
+  jq '.data.issue as $i | {
+    board: "linear",
+    id: ($i.identifier // null),
+    titulo: ($i.title // null),
+    url: ($i.url // null),
+    status: ($i.state.name // null),
+    prioridade: ($i.priorityLabel // null | if . == "No priority" then null else . end),
+    responsaveis: ([$i.assignee.name // empty]),
+    autor: ($i.creator.name // null),
+    epico: ($i.parent.identifier // $i.project.name // null),
+    labels: (($i.labels.nodes // []) | map(.name) | map(select(. != null))),
+    criado: ($i.createdAt // null),
+    atualizado: ($i.updatedAt // null)
+  }' "$RAW/ticket.json" > "$RAW/metadata.json"
+}

@@ -10,6 +10,10 @@
 #   <p>_credentials        0 se dá para autenticar; senão define REASON e devolve 1
 #   <p>_fetch <id>         grava ticket.json/.md em $RAW; senão define REASON e devolve 1
 #   <p>_attachments        lê $RAW/ticket.json, grava $RAW/attachments.json normalizado
+#   <p>_metadata           lê $RAW/ticket.json, grava $RAW/metadata.json normalizado
+#                          (mesmas chaves em todo board; campo que o board não
+#                          tem sai null ou [] — quem consome, ex.: o
+#                          ms-us-generator, deixa em branco em vez de inferir)
 #
 # Credenciais (do .env compartilhado do pool):
 #   CLICKUP_TOKEN    token pessoal (Settings > Apps > API Token)
@@ -97,4 +101,23 @@ clickup_attachments() {
     url: (.url // .url_w_query // null),
     auth: false
   } ]' "$RAW/ticket.json" > "$RAW/attachments.json"
+}
+
+clickup_metadata() {
+  # datas do ClickUp vêm em milissegundos desde a época, como string
+  jq 'def ms2iso: if . == null then null else (tonumber? // null) | if . == null then null else (. / 1000 | floor | todate) end end;
+  {
+    board: "clickup",
+    id: (.id // null),
+    titulo: (.name // null),
+    url: (.url // null),
+    status: (.status.status // null),
+    prioridade: (.priority.priority // null),
+    responsaveis: ((.assignees // []) | map(.username // .email) | map(select(. != null))),
+    autor: (.creator.username // .creator.email // null),
+    epico: (.parent // null),
+    labels: ((.tags // []) | map(.name) | map(select(. != null))),
+    criado: (.date_created | ms2iso),
+    atualizado: (.date_updated | ms2iso)
+  }' "$RAW/ticket.json" > "$RAW/metadata.json"
 }
