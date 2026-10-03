@@ -262,7 +262,7 @@ Code o que cada regra cobre na sua versão.
 | Ferramenta | Etapa do SDD | Versão | Comando | Credenciais |
 |---|---|---|---|---|
 | **[ms-codereview](ms-codereview/README.md)** | Revisão | 0.9.0 | `/ms-codereview` | ClickUp, Jira, Linear **ou** GitHub Issues |
-| **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.2.0 | `/ms-prd-generator` | (delega ao ms-us-generator) |
+| **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.3.0 | `/ms-prd-generator` | (delega ao ms-us-generator) |
 | **[ms-us-generator](ms-us-generator/README.md)** | Especificação | 0.1.0 | `/ms-us-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
 | **[ms-context-raw-generator](ms-context-raw-generator/README.md)** | Especificação | 0.3.0 | `/ms-context-raw-generator` | ClickUp, Jira **ou** Linear |
 | **[grill-me](grill-me/README.md)** ¹ | Especificação | (sem versão) | `/grill-me` | — |
@@ -339,11 +339,14 @@ palavras-chave EARS em inglês que o PRD usa). Com `--ticket`, `--file` ou
 `--text`, gera as US antes; com `--us <número>`, parte de US já revisadas
 pelo PO.
 
-**Por que usar, e não escrever à mão:** template fixo de 17 seções, igual
+**Por que usar, e não escrever à mão:** template fixo de 19 seções, igual
 entre PRDs; todo critério de aceite de toda US vira ao menos um critério
 EARS com a origem declarada (`origem: US-86ajrqjc7-001/CA-02`), e uma
 matriz de rastreabilidade liga CA → RF → regra → tela; um `SHALL` por
-critério, então cada um vira um teste. O que as US não dizem vira
+critério, então cada um vira um teste. A estratégia de testes sai por
+risco e valor — cada teste ligado a um CA ou risco, no nível mais baixo
+que o valida, com o que ficou de fora declarado — e o PRD fecha com DoR
+(portão para o Design) e DoD (portão de saída). O que as US não dizem vira
 `Lacunas`, não requisito inventado. US e PRD da mesma origem saem com o
 mesmo número, calculado por script.
 

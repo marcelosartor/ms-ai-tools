@@ -40,6 +40,15 @@ assert_eq "sem palavra-chave EARS em português" "0" "$(grep -cE '\b(DEVE|ENQUAN
 assert_eq "sem HU (o pool usa US)" "0" "$(grep -cE '\bHUs?\b' "$T")"
 assert_eq "todo critério de exemplo tem um SHALL só" "0" \
   "$(grep -E '^[0-9]+\. ' "$T" | awk '{ n = gsub(/SHALL/, "") } n != 1' | wc -l | tr -d ' ')"
+assert_eq "seções numeradas de 1 a 19 em sequência" "$(seq 1 19 | tr '\n' ' ')" \
+  "$(grep -oE '^## [0-9]+\.' "$T" | grep -oE '[0-9]+' | tr '\n' ' ')"
+assert_eq "tem Estratégia de Testes, DoR e DoD" "3" \
+  "$(grep -cE '^## [0-9]+\. (Estratégia de Testes|DoR — |DoD — )' "$T")"
+assert_eq "DoR substituiu o Gate de Aprovação" "0" "$(grep -c 'Gate de Aprovação' "$T")"
+assert_eq "tabela de testes com as 5 colunas" "1" \
+  "$(grep -c '^| ID *| Nível *| CA/Risco *| O que valida *| Bug que previne *|$' "$T")"
+assert_eq "resultado do DoR conta as caixas do DoR" "$(awk '/^## 17\./{f=1;next} /^## /{f=0} f && /^- \[ \]/' "$T" | wc -l | tr -d ' ')" \
+  "$(grep -oE 'Resultado do DoR: __/[0-9]+' "$T" | grep -oE '[0-9]+$')"
 
 echo
 echo "$PASS ok, $FAIL falhas"

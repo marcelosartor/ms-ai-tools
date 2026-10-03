@@ -7,6 +7,9 @@
 | Épico        | EP-<número>                             |
 | US de origem | US-<número>-001, US-<número>-002        |
 | Autor        | <nome>                                  |
+| PO           | <nome>                                  |
+| Dev responsável | <nome>                               |
+| Estimativa   | <P / M / G ou pontos>                   |
 | Versão       | 0.1                                     |
 | Atualizado   | AAAA-MM-DD                              |
 
@@ -94,29 +97,64 @@ Regras:
 - Premissas: <o que assumimos como verdade>
 
 ## 13. Riscos
-| Risco | Impacto | Mitigação |
-|-------|---------|-----------|
+| ID   | Risco   | Impacto | Mitigação |
+|------|---------|---------|-----------|
+| R-01 | <risco> | <impacto> | <mitigação> |
 
 ## 14. Lacunas
-| ID   | Pergunta/Dúvida | Origem  | Responsável | Bloqueia? | Status |
-|------|-----------------|---------|-------------|-----------|--------|
-| L-01 | <dúvida>        | US-<número>-001   | <nome>      | Sim/Não   | Aberta |
+| ID   | Pergunta/Dúvida | Origem  | Responsável | Bloqueia DoR? | Status |
+|------|-----------------|---------|-------------|---------------|--------|
+| L-01 | <dúvida>        | US-<número>-001   | <nome>      | Sim/Não       | Aberta |
 <Lacunas das US são herdadas aqui. Candidatas a ADR também entram aqui.>
 
-## 15. Matriz de Rastreabilidade
-| US / CA     | RF / RNF | RN     | TELA / MSG      | ADR      | Teste (futuro) |
-|-------------|----------|--------|-----------------|----------|----------------|
-| US-<número>-001/CA-01 | RF-001   | RN-01  | TELA-01         | —        | <preenchido no design/tasks> |
-| US-<número>-001/CA-02 | RF-001   | RN-01  | MSG-03          | ADR-0004 |                |
+## 15. Estratégia de Testes
+Por risco e valor, não por cobertura: todo teste referencia um CA ou um
+risco (R-XX); cada comportamento é testado no nível mais baixo que o
+valide com confiança; no máximo 3 cenários E2E.
 
-## 16. Gate de Aprovação (pronto para Design)
-- [ ] Todas as US de origem passaram no Definition of Ready
+| ID     | Nível                       | CA/Risco                        | O que valida | Bug que previne |
+|--------|-----------------------------|---------------------------------|--------------|-----------------|
+| TST-01 | Unitário / Integração / E2E | US-<número>-001/CA-02 ou R-01   | <comportamento> | <defeito concreto> |
+
+- **Fora do escopo de testes:** <o que deliberadamente NÃO é testado e por quê>
+- **Riscos residuais:** <o que fica sem cobertura automatizada>
+
+## 16. Matriz de Rastreabilidade
+| US / CA     | RF / RNF | RN     | TELA / MSG      | ADR      | Teste  |
+|-------------|----------|--------|-----------------|----------|--------|
+| US-<número>-001/CA-01 | RF-001   | RN-01  | TELA-01         | —        | TST-01 |
+| US-<número>-001/CA-02 | RF-001   | RN-01  | MSG-03          | ADR-0004 | TST-02 |
+
+## 17. DoR — Definition of Ready (portão de entrada)
+- [ ] Problema e objetivo claros, com métrica (seções 1–2)
+- [ ] Escopo e fora de escopo definidos e revisados com o PO (seção 3)
+- [ ] Todos os requisitos em EARS, com ID e prioridade (seções 7–8)
+- [ ] Todo RF Must/Should tem critério EARS com origem declarada
 - [ ] Todo CA de US aparece na matriz de rastreabilidade
-- [ ] Todo critério EARS tem origem declarada
-- [ ] Nenhuma lacuna bloqueante aberta
+- [ ] Todas as US de origem passaram no próprio Definition of Ready
 - [ ] RNs, TELAs e MSGs referenciadas existem nos catálogos
-- [ ] Fora de Escopo revisado com o PO
+- [ ] Protótipos/prints/contratos anexados ou linkados (seção 10)
+- [ ] Dependências identificadas e destravadas (seção 12)
+- [ ] Nenhuma lacuna aberta com "Bloqueia DoR? = Sim" (seção 14)
+- [ ] Responsável (PO e Dev) definido
+- [ ] Estimativa aceitável: cabe em uma iteração (senão, quebrar)
 
-## 17. Histórico de Alterações
+**Resultado do DoR: __/12 → Pronto para Design? Sim/Não**
+
+## 18. DoD — Definition of Done (portão de saída)
+**Fixos (do time):**
+- [ ] Código implementado e mergeado
+- [ ] Testes unitários/integração passando
+- [ ] Code review aprovado
+- [ ] Lint/build/CI verdes
+- [ ] Documentação atualizada (README/API/changelog)
+- [ ] Deploy e validação em homologação
+- [ ] Aceite do PO
+
+**Desta feature:**
+- [ ] Todo teste da Estratégia de Testes (seção 15) implementado e passando
+- [ ] Riscos residuais (seção 15) aceitos pelo PO
+
+## 19. Histórico de Alterações
 | Versão | Data | Autor | Mudança |
 |--------|------|-------|---------|

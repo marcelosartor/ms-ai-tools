@@ -6,6 +6,20 @@ Versionamento em [semver](https://semver.org): a versão do pool vive em
 dela — ver a seção "Versões" do [README](README.md). Cada versão do pool
 vira uma tag git (`vX.Y.Z`).
 
+## [Pool 0.11.0] - 2026-10-03
+
+### Alterado
+
+- **`ms-prd-generator` 0.3.0: estratégia de testes, DoR e DoD no PRD.**
+  Template passa a 19 seções. Nova **Estratégia de Testes** por risco e
+  valor: cada `TST-xx` referencia um CA ou um risco (`R-xx`, ID novo na
+  seção de Riscos), no nível mais baixo que o valida, no máximo 3 E2E,
+  com "Fora do escopo de testes" e "Riscos residuais"; a matriz de
+  rastreabilidade preenche a coluna Teste. O **DoR** substitui o Gate de
+  Aprovação (12 itens, juntando os do gate antigo), com "Bloqueia DoR?"
+  nas Lacunas e PO, Dev responsável e Estimativa no cabeçalho. Novo
+  **DoD** com os itens fixos do time mais os testes da estratégia.
+
 ## [Pool 0.10.0] - 2026-09-30
 
 ### Adicionado
