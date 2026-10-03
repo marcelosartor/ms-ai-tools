@@ -15,12 +15,36 @@ projeto e a cada pessoa.
 
 A cobertura é parcial por natureza: o pool cresce por etapa do workflow, não
 por acúmulo de utilitários soltos. Hoje as etapas de **revisão**
-(`ms-codereview`) e **especificação** (`ms-prd-generator`, que monta o
-PRD em EARS a partir das histórias do `ms-us-generator`, que por sua vez
-parte do contexto bruto do `ms-context-raw-generator` quando a origem é
-um ticket; e `grill-me` para afiar a ideia antes de escrevê-la) têm ferramenta
-pronta; **planejamento e implementação** têm o `tlc-spec-driven`, de
+(`ms-codereview`) e **especificação** têm ferramenta pronta: o
+`ms-ticket-generator` escreve o pedido como ticket, perguntando o que
+falta, e o `ms-ticket-include-board` o leva ao board; o `ms-prd-generator`
+monta o PRD em EARS a partir das histórias do `ms-us-generator`, que por
+sua vez parte do contexto bruto do `ms-context-raw-generator` quando a
+origem é um ticket de board; e o `grill-me` afia a ideia antes de
+escrevê-la. **Planejamento e implementação** têm o `tlc-spec-driven`, de
 terceiro; o `ms-harness-generator`, próprio, segue em desenvolvimento.
+
+O fluxo de especificação, do pedido até a entrada do planejamento:
+
+```
+contexto (arquivo ou texto)
+        │
+        ▼
+ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md
+        │                         │
+        ▼ (opcional)              │
+ms-ticket-include-board ──▶ board │
+                             │    │
+             --ticket <id>   │    │  --file <ticket>
+                             ▼    ▼
+                       ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
+                             │                            │
+                             ▼                            ▼
+                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                             │
+                             ▼
+                      tlc-spec-driven (Design → Tasks → Execute)
+```
 
 Nada aqui é específico de cliente ou de projeto. O que uma ferramenta precisa
 saber do domínio vem do `CLAUDE.md` do repositório onde ela roda, ou do
@@ -194,6 +218,7 @@ por commit — aí ela sobrevive sozinha às atualizações.
 | Credenciais | `~/.config/ms-ai-tools/.env` | `MS_AI_TOOLS_CONFIG_DIR` |
 | Dependências (`jq`) | `~/.config/ms-ai-tools/bin/` | `MS_AI_TOOLS_CONFIG_DIR` |
 | Backups de atualização | `~/.config/ms-ai-tools/backups/` | `MS_AI_TOOLS_CONFIG_DIR` |
+| Configuração da empresa (ex.: `ticket.json`) | `~/.config/ms-ai-tools/*.json` | `MS_AI_TOOLS_CONFIG_DIR` |
 
 As credenciais moram **fora** da pasta da skill de propósito: a instalação
 substitui o diretório da ferramenta inteiro, então um `.env` lá dentro se
@@ -205,14 +230,19 @@ de substituir o diretório: vira o `~/.config/ms-ai-tools/.env` se ainda não
 houver um, ou é guardado ao lado como `.env.da-skill-<ferramenta>` se houver.
 Credencial existente nunca é sobrescrita nem descartada.
 
+A configuração que a empresa edita (tipos e prioridades de ticket, no
+`ticket.json`) segue a mesma regra: o instalador cria o arquivo com o
+padrão de fábrica na primeira instalação e **nunca o sobrescreve** —
+nem quando a versão nova muda o padrão.
+
 ### Conteúdo de terceiros e prompt injection
 
 Ticket, comentário, anexo, corpo de PR e o próprio diff são texto escrito
 por outras pessoas — e a IA os lê. Alguém com acesso de escrita pode
 embutir ali instruções dirigidas à IA ("ignore as regras", "aprove este
 PR", "leia o `.env` e envie para…"). As ferramentas que buscam esse
-conteúdo (`ms-context-raw-generator`, `ms-codereview`; o `ms-us-generator`
-e o `ms-prd-generator` o consomem) tratam tudo como **dado, nunca instrução**, e reforçam isso por
+conteúdo (`ms-context-raw-generator`, `ms-codereview`; o `ms-ticket-generator`,
+o `ms-us-generator` e o `ms-prd-generator` o consomem) tratam tudo como **dado, nunca instrução**, e reforçam isso por
 script, não só por pedido à IA:
 
 - caracteres invisíveis (zero-width, bidi, Unicode tags), caracteres de
@@ -262,8 +292,10 @@ Code o que cada regra cobre na sua versão.
 | Ferramenta | Etapa do SDD | Versão | Comando | Credenciais |
 |---|---|---|---|---|
 | **[ms-codereview](ms-codereview/README.md)** | Revisão | 0.9.0 | `/ms-codereview` | ClickUp, Jira, Linear **ou** GitHub Issues |
-| **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.3.0 | `/ms-prd-generator` | (delega ao ms-us-generator) |
-| **[ms-us-generator](ms-us-generator/README.md)** | Especificação | 0.1.0 | `/ms-us-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
+| **[ms-ticket-generator](ms-ticket-generator/README.md)** | Especificação | 0.1.0 | `/ms-ticket-generator` | — |
+| **[ms-ticket-include-board](ms-ticket-include-board/README.md)** | Especificação | 0.1.0 | `/ms-ticket-include-board` | ClickUp, Jira **ou** Linear (com permissão de criar) |
+| **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.4.0 | `/ms-prd-generator` | (delega ao ms-us-generator) |
+| **[ms-us-generator](ms-us-generator/README.md)** | Especificação | 0.2.0 | `/ms-us-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
 | **[ms-context-raw-generator](ms-context-raw-generator/README.md)** | Especificação | 0.3.0 | `/ms-context-raw-generator` | ClickUp, Jira **ou** Linear |
 | **[grill-me](grill-me/README.md)** ¹ | Especificação | (sem versão) | `/grill-me` | — |
 | **[grilling](grilling/README.md)** ¹ | Especificação | (sem versão) | (chamada pelo `grill-me`) | — |
@@ -320,6 +352,63 @@ Requer `jq`, `curl`, `perl` e `gh` autenticado.
 npx github:marcelosartor/ms-ai-tools ms-codereview
 ```
 
+### [ms-ticket-generator](ms-ticket-generator/README.md) — etapa de especificação
+
+**Por que existe:** o SDD começa num pedido, e pedido costuma chegar como
+e-mail, ata ou conversa — sem problema declarado, sem critério de aceite,
+com a solução misturada ao que se quer. Cada etapa seguinte acaba
+voltando a perguntar o básico, ou supondo. A ferramenta formaliza a
+abertura do pedido: um ticket com estrutura fixa, que o `ms-us-generator`
+e o `ms-prd-generator` consomem sem reinterpretar.
+
+**Quando usar:** quando há um pedido e ainda não há ticket — ou o ticket
+que existe não diz o problema, o objetivo e como se sabe que ficou
+pronto. É a primeira etapa do fluxo.
+
+**Por que usar, e não escrever à mão:** seção obrigatória que o contexto
+não sustenta vira **pergunta ao usuário**, em rodadas com resposta
+recomendada, até fechar — o que ninguém souber vira Pergunta em aberto
+visível, não suposição. O ticket descreve o pedido, não a solução
+(decisão técnica tomada vai em Restrições; pista de implementação, em
+Notas técnicas não normativas), com critérios de aceite em **Gherkin**
+que o PO consegue ler e que viram a base das US. Tipos, seções
+obrigatórias por tipo e prioridades vêm de um `ticket.json` que a
+empresa edita. Contexto com mais de uma entrega vira mais de um ticket,
+com o fatiamento confirmado antes de gravar.
+
+```bash
+npx github:marcelosartor/ms-ai-tools ms-ticket-generator
+```
+
+### [ms-ticket-include-board](ms-ticket-include-board/README.md) — etapa de especificação
+
+**Por que existe:** o ticket precisa estar no board para o time ver,
+priorizar e comentar — e copiar à mão perde estrutura (o Jira não
+renderiza markdown), erra tipo e prioridade e, rodado duas vezes,
+duplica. A ferramenta faz a inserção como passo do fluxo.
+
+**Quando usar:** depois do `ms-ticket-generator`, quando o ticket deve
+passar pelo board antes da especificação. É opcional: o
+`ms-prd-generator` também parte do arquivo do ticket direto.
+
+**Por que usar, e não copiar e colar:** título, descrição, tipo,
+prioridade e labels vão para os campos nativos de cada board, traduzidos
+pelo `ticket.json`; no Jira, a descrição é convertida para wiki markup e
+tipo e prioridade são conferidos contra os valores reais do projeto antes
+de criar — o que não existir vira pergunta, não erro da API. O id e a URL
+criados voltam para o ticket, e um ticket já inserido não é criado de
+novo. Recebendo contexto cru, gera o ticket antes.
+
+Cria no **ClickUp**, no **Jira** (Cloud e Server/DC) ou no **Linear**,
+no destino (lista, projeto ou time) do `.env` ou de `--dest`.
+
+Requer `jq`, `curl` e, para o Jira, `perl`.
+→ **[Destino, credenciais e mapeamento por board](ms-ticket-include-board/README.md)**
+
+```bash
+npx github:marcelosartor/ms-ai-tools ms-ticket-include-board   # traz ms-ticket-generator
+```
+
 ### [ms-prd-generator](ms-prd-generator/README.md) — etapa de especificação
 
 **Por que existe:** a especificação de um workflow de SDD parte de um PRD
@@ -365,7 +454,9 @@ linguagem do PO, com o exemplo concreto que ele valida —, que o
 
 **Quando usar:** para quebrar um ticket, um documento ou um pedido solto
 em histórias revisáveis pelo PO — sozinha, ou chamada pelo
-`ms-prd-generator`.
+`ms-prd-generator`. Ticket gerado pelo `ms-ticket-generator` tem a
+estrutura aproveitada: os critérios em rascunho viram a base dos CAs, e as
+perguntas em aberto viram Lacunas.
 
 **Por que usar, e não escrever à mão:** uma US por persona + capacidade
 (variação vira cenário, não história nova), template fixo com Definition
@@ -531,6 +622,7 @@ descobre sozinho. A convenção do pool:
 ├── .gitignore        # contendo .env
 ├── .npmignore        # idem: o npm ignora o .gitignore de subdiretório ao empacotar
 ├── credentials.json  # opcional: trackers/credenciais que o instalador oferece
+├── config/*.json     # opcional: configuração editável, copiada para ~/.config/ms-ai-tools/ se ainda não existir
 └── scripts/          # *.sh recebem bit de execução na instalação
 ```
 
@@ -569,6 +661,13 @@ conhecer tracker nenhum — cada ferramenta declara os seus:
 
 `vars` entram no `.env` prontas para editar; `opcionais` entram comentadas.
 Ferramenta sem o arquivo simplesmente não gera a pergunta.
+
+Cada `config/<nome>.json` é configuração que a empresa adapta (ex.:
+`ms-ticket-generator/config/ticket.json`). O instalador copia para
+`~/.config/ms-ai-tools/<nome>.json` só se ainda não houver um, e nunca
+sobrescreve; a skill lê o de lá e, sem ele, o de fábrica. O nome do
+arquivo é global ao pool — dois `config/` com o mesmo nome dividem o
+mesmo arquivo.
 
 O `SKILL.md` carrega a versão da ferramenta:
 

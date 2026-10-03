@@ -202,6 +202,7 @@ Opções
 
 Destino das skills   ${SKILLS_DIR}   ($CLAUDE_SKILLS_DIR muda)
 Credenciais          ${CONFIG_ENV}   ($MS_AI_TOOLS_CONFIG_DIR muda)
+Configuração         ${CONFIG_DIR}/*.json   (idem; nunca sobrescrita)
 Dependências         ${BIN_DIR}      (idem)
 `.trim());
 }
@@ -237,7 +238,7 @@ function doctor() {
     ['curl', 'falar com o tracker', 'sudo apt install curl  |  já vem no macOS'],
     ['gh', 'ler o PR do GitHub', 'https://cli.github.com — depois: gh auth login'],
     ['python3', 'scripts do tlc-spec-driven', 'sudo apt install python3  |  já vem no macOS'],
-    ['perl', 'higienizar texto de terceiros (prompt injection)', 'sudo apt install perl  |  já vem no macOS'],
+    ['perl', 'higienizar texto de terceiros; converter ticket para o Jira', 'sudo apt install perl  |  já vem no macOS'],
   ]) {
     const achado = which(bin);
     linha(!!achado, bin, para, achado);
@@ -366,6 +367,26 @@ function seedCredentials(opcao) {
   fs.chmodSync(CONFIG_ENV, 0o600);
   console.log(`  ✓ ${opcao.label}: ${faltando.length} variável(is) escritas em ${CONFIG_ENV}`);
   console.log(`      edite o arquivo e substitua os valores de exemplo${opcao.onde ? ` (${opcao.onde})` : ''}`);
+}
+
+// Configuração editável por empresa (ex.: tipos e prioridades de ticket):
+// cada ferramenta traz a de fábrica em config/*.json, e o instalador a copia
+// para o diretório de configuração só se ainda não houver uma lá. Nunca
+// sobrescreve — a da empresa vale mais que a de fábrica, inclusive numa
+// atualização em que a de fábrica mudou.
+function seedConfig(tool) {
+  const dir = path.join(ROOT, tool, 'config');
+  if (!isDir(dir)) return;
+  for (const nome of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+    const dest = path.join(CONFIG_DIR, nome);
+    if (isFile(dest)) {
+      console.log(`      configuração mantida: ${dest}`);
+      continue;
+    }
+    fs.mkdirSync(CONFIG_DIR, { recursive: true, mode: 0o700 });
+    fs.copyFileSync(path.join(dir, nome), dest);
+    console.log(`      configuração padrão criada: ${dest} — edite para a sua empresa`);
+  }
 }
 
 function hashes(dir, base = dir, out = new Map()) {
@@ -552,7 +573,9 @@ async function install(tools, puxadaPor, comDeps, comBackup) {
   let ok = true;
   for (const t of tools) {
     if (puxadaPor.has(t)) console.log(`  (${t}: dependência de ${puxadaPor.get(t)})`);
-    ok = installOne(t, comBackup) && ok;
+    const instalada = installOne(t, comBackup);
+    if (instalada) seedConfig(t);
+    ok = instalada && ok;
   }
 
   console.log('\ndependências:');

@@ -42,6 +42,9 @@ assert_eq "sequencial olha temp/us/ também" "seq004" "$("$S/id.sh" --text)"
 touch "$P/temp/prd/prd-seq007.md"
 assert_eq "sequencial usa o maior dos dois" "seq008" "$("$S/id.sh" --text)"
 assert_eq "sem flag é erro de uso" "2" "$("$S/id.sh" >/dev/null 2>&1; echo $?)"
+mkdir -p "$P/temp/ticket"; touch "$P/temp/ticket/ticket-seq009-001-x.md"
+assert_eq "sequencial olha temp/ticket/ também" "seq010" "$("$S/id.sh" --text)"
+assert_eq "arquivo de ticket do pool vira <número>-<seq>" "seq009-001" "$("$S/id.sh" --file "$P/temp/ticket/ticket-seq009-001-x.md")"
 
 echo "-- us-files.sh --"
 assert_eq "nome com slug sem acento" "$P/temp/us/us-fix-001-cancelar-pedido-nao-pago.md" \
@@ -54,6 +57,11 @@ out="$("$S/us-files.sh" clean fix)"
 assert_eq "clean diz o que apagou" "3" "$(grep -c '^apagado: ' <<<"$out")"
 assert_eq "clean não toca outro número" "2" "$(ls "$P/temp/us" | grep -c '^us-fix-exemplo-')"
 assert_eq "list vazio depois do clean" "" "$("$S/us-files.sh" list fix)"
+touch "$P/temp/us/us-seq009-001-a.md" "$P/temp/us/us-seq009-001-001-b.md"
+assert_eq "US do número de um ticket (seq009-001) não entram no seq009" "us-seq009-001-a.md" \
+  "$("$S/us-files.sh" list seq009 | xargs -n1 basename)"
+assert_eq "e são listadas no número delas" "us-seq009-001-001-b.md" \
+  "$("$S/us-files.sh" list seq009-001 | xargs -n1 basename)"
 
 echo "-- meta-init.sh --"
 cat > "$WORK/metadata.json" <<'JSON'

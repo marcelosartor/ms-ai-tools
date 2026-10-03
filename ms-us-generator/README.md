@@ -10,23 +10,55 @@ regras de negócio, requisitos não funcionais observáveis, telas e
 mensagens, rastreabilidade, dependências, lacunas e um checklist de
 Definition of Ready.
 
-É a etapa do fluxo de Spec-Driven Development (SDD) do pool
-[ms-ai-tools](../README.md) que vem antes do PRD: o `ms-prd-generator` a
-chama e converte cada critério de aceite em requisito EARS. Também roda
-sozinha, quando o que se quer são só as histórias.
-
-Por que Gherkin na US e EARS só no PRD: a US é negociada com o PO, na
-linguagem dele, e o `Dado` do Gherkin carrega o exemplo concreto que ele
-valida. O EARS descreve a regra geral que cobre esses exemplos, do ponto
-de vista do sistema, e é o formato que o design e os testes consomem.
-Cada artefato fica no formato de quem o lê.
-
 O que é determinístico, por script: o número que amarra US e PRD
 (`scripts/id.sh`), os nomes de arquivo e a limpeza na regeneração
 (`scripts/us-files.sh`) e os metadados que vêm do board
 (`scripts/meta-init.sh`). Fatiar o contexto em histórias e escrever os
 cenários é trabalho da IA, sempre limitado ao que o contexto diz — o que
 falta vira Lacuna, não suposição.
+
+## Onde se encaixa no fluxo SDD
+
+```
+contexto (arquivo ou texto)
+        │
+        ▼
+ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md
+        │                         │
+        ▼ (opcional)              │
+ms-ticket-include-board ──▶ board │
+                             │    │
+             --ticket <id>   │    │  --file <ticket>
+                             ▼    ▼
+                       ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
+                             │                            │
+                             ▼                            ▼
+                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                             │
+                             ▼
+                      tlc-spec-driven (Design → Tasks → Execute)
+```
+
+Esta skill é o `ms-us-generator` no meio do diagrama. É a etapa do fluxo
+de Spec-Driven Development (SDD) do pool
+[ms-ai-tools](../README.md) que vem **antes do PRD**: o `ms-prd-generator`
+a chama e converte cada critério de aceite em requisito EARS. Também roda
+sozinha, quando o que se quer são só as histórias.
+
+A entrada costuma ser um ticket — do board (via `ms-context-raw-generator`)
+ou o arquivo gerado pelo `ms-ticket-generator`. Quando o ticket tem a
+estrutura do `ms-ticket-generator` (mesmo depois de ir para o board), a
+skill a aproveita em vez de reler o texto como prosa:
+
+- os **critérios de aceite em rascunho** do ticket são a base dos CAs,
+  distribuídos pelas US e refinados — nenhum é descartado em silêncio;
+- cada **pergunta em aberto** (`P-xx`) vira Lacuna da US a que se refere,
+  mantendo o `P-xx`;
+- fora do escopo, riscos, dependências e restrições vão para as seções
+  equivalentes; notas técnicas não viram requisito.
+
+US gerada de um arquivo de ticket herda o número dele:
+`ticket-seq001-002-….md` → `us-seq001-002-001-….md`.
 
 ## Por que a US importa
 
@@ -46,6 +78,37 @@ Ela importa por três motivos:
   requisito EARS no PRD, com origem declarada. O que não está nas US não
   chega ao PRD — por isso as lacunas são registradas aqui, e não
   resolvidas por suposição.
+
+## Gherkin na US, EARS no PRD
+
+**Gherkin** é uma forma estruturada de escrever um exemplo de
+comportamento, em linguagem natural, com palavras-chave fixas:
+
+```gherkin
+Cenário: cliente cancela pedido ainda não pago
+  Dado o pedido 1042 do cliente "Ana", com status "aguardando pagamento"
+  Quando Ana toca em "Cancelar pedido" no app
+  Então o pedido 1042 passa para "cancelado"
+```
+
+**Dado** é o estado antes (quem, com que dados), **Quando** é a ação ou o
+evento, **Então** é o resultado observável; **E** e **Mas** continuam o
+passo anterior. Vem do BDD (Behaviour-Driven Development) e da ferramenta
+Cucumber, mas aqui é só formato de escrita — nenhuma ferramenta é
+exigida.
+
+Na US, o Gherkin é a **forma final** do critério de aceite, porque a US é
+negociada com o PO, na linguagem dele: ele lê o cenário e diz "não é bem
+isso", e o `Dado` carrega o exemplo concreto que ele valida — e que
+expõe os casos que faltam (e se o pedido já foi pago?). O `Então` obriga
+a dizer como se sabe que funcionou, que é o que o teste vai verificar.
+
+No PRD, o mesmo comportamento vira **EARS** (`WHEN … o sistema SHALL …`):
+a regra geral que cobre os exemplos, do ponto de vista do sistema, no
+formato que o design e os testes consomem. Cada artefato fica no formato
+de quem o lê — e por isso esta skill cuida para que cada `Então` tenha
+**um** resultado observável: resultado vago ou duplo aqui vira requisito
+vago ou duplo lá.
 
 ## O template, seção por seção
 
@@ -130,9 +193,11 @@ temp/us/us-<número>-<seq>-<título>.md    ex.: us-86ajrqjc7-001-cancelar-pedido
 temp/us/us-<número>-meta.json
 ```
 
-- `<número>`: o id do ticket; o nome do arquivo em slug; ou `seqNNN` para
-  texto colado (sequência compartilhada com `temp/prd/`, para US e PRD da
-  mesma origem saírem com o mesmo número).
+- `<número>`: o id do ticket; o nome do arquivo em slug (ou o número do
+  ticket, se o arquivo for um ticket do `ms-ticket-generator`); ou
+  `seqNNN` para texto colado (sequência compartilhada com `temp/ticket/`
+  e `temp/prd/`, para ticket, US e PRD da mesma origem saírem com o mesmo
+  número).
 - `<seq>`: `001`, `002`… — um ticket pode render várias histórias, e o PRD
   daquele número usa todas.
 - O ID dentro do documento é `US-<número>-<seq>`, e o critério é citado

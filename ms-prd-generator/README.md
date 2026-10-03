@@ -9,15 +9,6 @@ Spec-Driven Development (SDD) do pool [ms-ai-tools](../README.md): quem
 projeta, quebra em tasks e implementa trabalha a partir dele, não do
 ticket bruto.
 
-O fluxo:
-
-```
-ms-prd-generator ──chama──▶ ms-us-generator ──(se ticket)──▶ ms-context-raw-generator
-      │                            │
-      ▼                            ▼
-temp/prd/prd-<número>.md    temp/us/us-<número>-<seq>-<título>.md
-```
-
 Cada critério de aceite (Gherkin) de cada US vira pelo menos um critério
 EARS no PRD, com a origem declarada (`origem: US-86ajrqjc7-001/CA-02`), e
 uma matriz de rastreabilidade liga CA → RF → RN → tela/mensagem → teste.
@@ -35,6 +26,39 @@ fluxo, reconhece. A referência completa que a skill segue está em
 O EARS (Easy Approach to Requirements Syntax) é de Alistair Mavin et al.,
 "Easy Approach to Requirements Syntax (EARS)", IEEE RE'09, 2009. A skill
 usa o conceito; texto, templates e código são do pool.
+
+## Onde se encaixa no fluxo SDD
+
+```
+contexto (arquivo ou texto)
+        │
+        ▼
+ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md
+        │                         │
+        ▼ (opcional)              │
+ms-ticket-include-board ──▶ board │
+                             │    │
+             --ticket <id>   │    │  --file <ticket>
+                             ▼    ▼
+                       ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
+                             │                            │
+                             ▼                            ▼
+                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                             │
+                             ▼
+                      tlc-spec-driven (Design → Tasks → Execute)
+```
+
+Esta skill é o `ms-prd-generator` no centro do diagrama. É o **fim da
+especificação**: recebe o ticket (do board com `--ticket`,
+o arquivo do `ms-ticket-generator` com `--file`, ou texto solto com
+`--text`), chama o `ms-us-generator` para quebrá-lo em histórias e monta
+o PRD a partir delas. O PRD aprovado no DoR é a entrada do
+[tlc-spec-driven](../tlc-spec-driven/README.md), que faz Design, Tasks e
+Execute — e cujo validador reconhece as palavras-chave EARS do PRD.
+
+PRD gerado de um arquivo de ticket herda o número dele:
+`ticket-seq001-002-….md` → `prd-seq001-002.md`.
 
 ## Por que o PRD importa
 
@@ -206,7 +230,9 @@ Com `--us`, pula a geração e usa `temp/us/us-<número>-*.md` como estão.
 
 Grava em `temp/prd/prd-<número>.md`, na raiz do projeto onde a skill
 está rodando (não no pool). O número é o id do ticket, o nome do arquivo
-em slug ou um sequencial `seqNNN` compartilhado com `temp/us/`. Rodar de
+em slug (o número do ticket, se o arquivo for um ticket do
+`ms-ticket-generator`) ou um sequencial `seqNNN` compartilhado com
+`temp/ticket/` e `temp/us/`. Rodar de
 novo para o mesmo número pergunta antes de sobrescrever o PRD.
 
 Status sai `Rascunho` e o DoR e o DoD saem desmarcados: quem avalia é

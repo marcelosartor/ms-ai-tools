@@ -3,7 +3,7 @@ name: ms-prd-generator
 description: Gera um PRD (Product Requirements Document) em markdown com requisitos em EARS, a partir das histórias de usuário (US) do ms-us-generator — que ele mesmo chama com um ticket de board, um arquivo local ou texto colado — ou de US já existentes. Base do fluxo de Spec-Driven Development (SDD) do pool. Use quando o usuário pedir para gerar um PRD, formalizar uma especificação a partir de um ticket, de um contexto bruto ou de US, ou preparar a entrada para planejamento/implementação de uma feature. Aceita --ticket <id>, --file <caminho>, --text "<conteúdo>" ou --us <número>.
 license: Apache-2.0
 metadata:
-  version: 0.3.0
+  version: 0.4.0
   requires: [ms-us-generator]
 ---
 
@@ -50,7 +50,8 @@ atual), não no pool `ms-ai-tools`. O `<número>` é o mesmo das US:
 - `--ticket` / `--file` / `--text`: calcular **uma vez** com
   `scripts/id.sh --ticket <id>` / `--file <caminho>` / `--text` e passar
   ao `ms-us-generator` como `--id <número>` — é isso que amarra US e PRD
-  (para texto, o `seqNNN` olha `temp/us/` e `temp/prd/` juntos).
+  (para texto, o `seqNNN` olha `temp/ticket/`, `temp/us/` e `temp/prd/`
+  juntos; arquivo de ticket do `ms-ticket-generator` mantém o número dele).
 - `--us <número>`: o próprio número passado.
 
 Nunca inventar o número à mão.

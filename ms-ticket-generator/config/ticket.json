@@ -1,0 +1,34 @@
+{
+  "tipos": [
+    {
+      "id": "feature",
+      "label": "Feature",
+      "descricao": "Capacidade nova para o usuário",
+      "secoes_extras": [],
+      "obrigatorias": ["Contexto", "Problema", "Objetivo", "Escopo", "Fora do escopo", "Critérios de aceite"],
+      "board": { "clickup": "feature", "jira": "Story", "linear": "Feature" }
+    },
+    {
+      "id": "melhoria",
+      "label": "Melhoria",
+      "descricao": "Mudança em algo que já existe e funciona",
+      "secoes_extras": [],
+      "obrigatorias": ["Contexto", "Problema", "Objetivo", "Escopo", "Fora do escopo", "Critérios de aceite"],
+      "board": { "clickup": "melhoria", "jira": "Task", "linear": "Improvement" }
+    },
+    {
+      "id": "bug",
+      "label": "Bug",
+      "descricao": "Comportamento diferente do esperado em algo que já existe",
+      "secoes_extras": ["Reprodução"],
+      "obrigatorias": ["Contexto", "Problema", "Objetivo", "Escopo", "Fora do escopo", "Reprodução", "Critérios de aceite"],
+      "board": { "clickup": "bug", "jira": "Bug", "linear": "Bug" }
+    }
+  ],
+  "prioridades": [
+    { "id": "urgente", "label": "Urgente", "board": { "clickup": 1, "jira": "Highest", "linear": 1 } },
+    { "id": "alta",    "label": "Alta",    "board": { "clickup": 2, "jira": "High",    "linear": 2 } },
+    { "id": "normal",  "label": "Normal",  "board": { "clickup": 3, "jira": "Medium",  "linear": 3 } },
+    { "id": "baixa",   "label": "Baixa",   "board": { "clickup": 4, "jira": "Low",     "linear": 4 } }
+  ]
+}

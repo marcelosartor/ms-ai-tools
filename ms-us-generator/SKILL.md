@@ -3,7 +3,7 @@ name: ms-us-generator
 description: Gera uma ou mais histórias de usuário (US) em markdown, com critérios de aceite em Gherkin (Dado/Quando/Então), a partir de um ticket de board, um arquivo local ou texto colado — etapa do fluxo de Spec-Driven Development (SDD) do pool que antecede o PRD. Use quando o usuário pedir para gerar US, histórias de usuário, critérios de aceite de um ticket, ou quando o ms-prd-generator precisar das US para montar o PRD. Aceita --ticket <id>, --file <caminho> ou --text "<conteúdo>", e --id <número>.
 license: Apache-2.0
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   requires: [ms-context-raw-generator]
 ---
 
@@ -51,7 +51,9 @@ atual), não no pool `ms-ai-tools`.
 
 - `<número>` — `--id`, se passado; senão `scripts/id.sh --ticket <id>` /
   `--file <caminho>` / `--text`. Ticket vira o próprio id; arquivo vira o
-  nome dele em slug; texto vira `seqNNN`. Nunca inventar à mão.
+  nome dele em slug (arquivo de ticket do `ms-ticket-generator` vira o
+  número e a sequência dele, ex.: `seq001-002`); texto vira `seqNNN`.
+  Nunca inventar à mão.
 - `<seq>` — `001`, `002`, … na ordem em que as histórias aparecem no
   documento, recomeçando em `001` a cada `<número>`.
 - `<título>` — o título curto da US, no infinitivo. O caminho completo sai
@@ -73,6 +75,31 @@ O ID da US dentro do documento é `US-<número>-<seq>` (ex.:
      reportar o motivo e parar — não gerar US a partir de suposição.
    - **Arquivo**: ler o arquivo indicado inteiro.
    - **Texto**: usar o conteúdo passado, direto.
+
+   **Ticket do `ms-ticket-generator`.** Quando o contexto é um ticket do
+   pool — arquivo `temp/ticket/ticket-*.md`, ou ticket de board criado
+   pelo `ms-ticket-include-board` (mesma estrutura na descrição: Contexto,
+   Problema, Objetivo, Escopo, Fora do escopo, Critérios de aceite em
+   rascunho, Perguntas em aberto `P-xx`…) —, aproveitar a estrutura em vez
+   de reler o texto como prosa:
+
+   - **Critérios de aceite (rascunho)** são a base dos CAs: cada cenário
+     vai para a US da persona + capacidade a que pertence, refinado
+     (resultado observável único no `Então`, dado concreto no `Dado`) —
+     nunca descartado em silêncio; se um cenário não cabe em nenhuma US,
+     vira Lacuna.
+   - **Perguntas em aberto** viram Lacunas da US a que se referem,
+     mantendo o `P-xx` na pergunta ("P-03: …") para o vínculo com o
+     ticket não se perder.
+   - **Fora do escopo, Riscos, Depende de, Restrições e Rastreabilidade**
+     vão para as seções equivalentes da US (Restrição de ADR em
+     Rastreabilidade).
+   - **Notas técnicas** não viram critério nem regra: são pista, não
+     requisito.
+   - **Tipo e Prioridade** do ticket: a prioridade preenche a da US só se
+     o `meta.json` não trouxer uma do board (`fonte: "contexto"`), com o
+     mesmo mapeamento (Urgente/Alta → Must, Normal → Should, Baixa →
+     Could).
 
 2. **Definir o `<número>`**: `--id`, ou `scripts/id.sh` conforme a origem.
 

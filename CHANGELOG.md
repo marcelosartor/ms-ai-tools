@@ -6,6 +6,54 @@ Versionamento em [semver](https://semver.org): a versão do pool vive em
 dela — ver a seção "Versões" do [README](README.md). Cada versão do pool
 vira uma tag git (`vX.Y.Z`).
 
+## [Pool 0.12.0] - 2026-10-03
+
+### Adicionado
+
+- **`ms-ticket-generator` 0.1.0: nova ferramenta, primeira etapa da
+  especificação.** Gera um ou mais tickets a partir de arquivo ou texto:
+  contexto, problema, objetivo, escopo, fora do escopo, reprodução (Bug),
+  critérios de aceite em Gherkin (rascunho), restrições, perguntas em
+  aberto, riscos e notas técnicas não normativas — o pedido, não a
+  solução. Seção obrigatória que o contexto não sustenta vira pergunta ao
+  usuário, em rodadas com resposta recomendada. Contexto com mais de uma
+  entrega vira mais de um ticket, com o fatiamento confirmado antes de
+  gravar. Grava em `temp/ticket/ticket-<número>-<seq>-<título>.md`.
+  Tipos (com as seções obrigatórias de cada um), prioridades e o
+  mapeamento para cada board vêm de `~/.config/ms-ai-tools/ticket.json`,
+  editável pela empresa.
+- **`ms-ticket-include-board` 0.1.0: nova ferramenta.** Cria no ClickUp,
+  no Jira ou no Linear o ticket do `ms-ticket-generator` (ou gera o ticket
+  antes, recebendo contexto cru): título, descrição, tipo, prioridade e
+  labels nos campos nativos, traduzidos pelo `ticket.json`. Destino por
+  `--dest`, pelo `.env` (`CLICKUP_LIST_ID`, `JIRA_PROJECT_KEY`,
+  `LINEAR_TEAM_ID`) ou perguntado. No Jira, descrição convertida para wiki
+  markup e tipo/prioridade conferidos contra os valores reais do projeto
+  antes de criar; no Linear, só labels existentes. O id e a URL criados
+  voltam para o campo Board do ticket, e ticket já inserido não é criado
+  de novo.
+- **Instalador grava configuração padrão.** `config/*.json` de uma
+  ferramenta é copiado para `~/.config/ms-ai-tools/` só se ainda não
+  existir lá, e nunca sobrescrito.
+
+### Alterado
+
+- **`ms-us-generator` 0.2.0: reconhece o ticket do `ms-ticket-generator`.**
+  Critérios em rascunho viram a base dos CAs, perguntas em aberto (`P-xx`)
+  viram Lacunas, e fora do escopo, riscos, dependências e restrições vão
+  para as seções equivalentes. README com o lugar no fluxo SDD e uma
+  seção sobre Gherkin.
+- **`ms-prd-generator` 0.4.0:** PRD e US gerados de um arquivo de ticket
+  herdam o número dele (`ticket-seq001-002-….md` → `prd-seq001-002.md`),
+  e o sequencial de texto passa a olhar `temp/ticket/` também. README com
+  o lugar no fluxo SDD.
+
+### Corrigido
+
+- **`us-files.sh` não confunde números de prefixo igual com sequência.**
+  As US do número `seq001-002` deixam de ser listadas (e apagadas numa
+  regeneração) junto com as do número `seq001`.
+
 ## [Pool 0.11.0] - 2026-10-03
 
 ### Alterado

@@ -11,7 +11,9 @@
 #
 # `list` e `clean` casam só us-<número>-NNN-*.md e us-<número>-meta.json:
 # o NNN de três dígitos logo depois do número impede que o <número> "fix"
-# pegue as US do <número> "fix-exemplo".
+# pegue as US do <número> "fix-exemplo". Pelo mesmo motivo, US do número
+# de um ticket do pool ("seq001-002", ver id.sh) não entram no "seq001":
+# arquivo com um segundo NNN- depois do primeiro é de outro número.
 #
 # Códigos de saída: 0 ok, 2 erro de uso.
 
@@ -28,7 +30,9 @@ list_files() { # $1=número
   local f n="$1"
   [ -d "$US_DIR" ] || return 0
   for f in "$US_DIR"/us-"$n"-[0-9][0-9][0-9]-*.md "$US_DIR/us-$n-meta.json"; do
-    [ -e "$f" ] && printf '%s\n' "$f"
+    [ -e "$f" ] || continue
+    case "$(basename "$f")" in "us-$n"-[0-9][0-9][0-9]-[0-9][0-9][0-9]-*) continue ;; esac
+    printf '%s\n' "$f"
   done
   return 0
 }
