@@ -160,6 +160,17 @@ l="$(provider_meta linear "$WORK/linear.json")"
 assert_eq "linear: 'No priority' sai null" "null" "$(jq -r .prioridade <<<"$l")"
 assert_eq "linear: sem pai, épico = projeto" "Checkout" "$(jq -r .epico <<<"$l")"
 
+echo "-- .gitignore --"
+
+d="$WORK/gi"; mkdir -p "$d/temp"; git init -q "$d"
+echo x > "$d/temp/versionado.md"
+git -C "$d" -c user.email=t@t -c user.name=t add -A >/dev/null
+git -C "$d" -c user.email=t@t -c user.name=t commit -qm base
+run_fetch "$d" 86abc123 --provider clickup >/dev/null 2>&1
+run_fetch "$d" 86abc123 --provider clickup --refresh >/dev/null 2>&1
+assert_eq "temp/ entra no .gitignore uma vez só, mesmo com arquivo versionado em temp/" \
+  "1" "$(grep -cx 'temp/' "$d/.gitignore")"
+
 echo
 echo "$PASS ok, $FAIL falhas"
 [ "$FAIL" -eq 0 ]

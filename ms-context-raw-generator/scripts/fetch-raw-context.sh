@@ -81,7 +81,10 @@ ensure_gitignore() {
   root="$(git -C "$BASE_DIR" rev-parse --show-toplevel 2>/dev/null)" || return 0
   [ -n "$root" ] || return 0
 
-  git -C "$root" check-ignore -q "$BASE_DIR/temp" 2>/dev/null && return 0
+  # --no-index: com arquivo versionado dentro de temp/, o check-ignore comum
+  # responde "não ignorado" mesmo com temp/ no .gitignore, e o bloco seria
+  # acrescentado de novo a cada execução.
+  git -C "$root" check-ignore -q --no-index "$BASE_DIR/temp" 2>/dev/null && return 0
 
   rel="$(realpath --relative-to="$root" "$BASE_DIR/temp" 2>/dev/null || echo temp)"
   file="$root/.gitignore"

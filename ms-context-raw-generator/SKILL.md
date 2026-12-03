@@ -3,7 +3,7 @@ name: ms-context-raw-generator
 description: Gera um documento de contexto bruto em markdown a partir de um ticket de board (ClickUp, Jira ou Linear) — texto, comentários e anexos, incluindo descrição de imagens e PDFs escaneados. Use quando o usuário pedir o contexto completo de um ticket, um "dossiê" ou "contexto bruto" de uma atividade, ou quando outra skill do pool (ex.: ms-prd-generator) precisar desse contexto para gerar um documento derivado. Aceita o id do ticket como argumento.
 license: Apache-2.0
 metadata:
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Contexto bruto de um ticket

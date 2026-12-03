@@ -6,6 +6,17 @@ Versionamento em [semver](https://semver.org): a versão do pool vive em
 dela — ver a seção "Versões" do [README](README.md). Cada versão do pool
 vira uma tag git (`vX.Y.Z`).
 
+## [Pool 0.14.1] - 2026-12-03
+
+### Corrigido
+
+- **`ms-context-raw-generator` 0.4.1 e `ms-codereview` 0.9.1: `temp/` não
+  é mais acrescentado ao `.gitignore` a cada execução.** Num projeto com
+  arquivo versionado dentro de `temp/`, o `git check-ignore` respondia "não
+  ignorado" mesmo com `temp/` já no `.gitignore`, e o bloco era duplicado a
+  cada rodada. A checagem agora usa `--no-index`, que olha só as regras de
+  ignore.
+
 ## [Pool 0.14.0] - 2026-12-03
 
 ### Alterado
