@@ -6,6 +6,21 @@ Versionamento em [semver](https://semver.org): a versão do pool vive em
 dela — ver a seção "Versões" do [README](README.md). Cada versão do pool
 vira uma tag git (`vX.Y.Z`).
 
+## [Não lançado]
+
+### Alterado
+
+- **`ms-context-raw-generator` 0.4.0: contexto por ticket vai para
+  `temp/contexts/<ticket>/`.** O contexto bruto passa a ser gravado em
+  `temp/contexts/<ticket>/context-raw/context-raw-<ticket>.md` (brutos em
+  `temp/contexts/<ticket>/context-raw/raw/`), em vez de
+  `temp/<ticket>/context-raw/`, para não misturar pasta de ticket com as
+  pastas fixas do pool (`temp/cr/`, `temp/us/`, `temp/prd/`,
+  `temp/ticket/`) nem colidir com elas. Contexto já gerado no caminho antigo
+  não é reaproveitado: regerar ou mover a pasta à mão.
+- **`ms-us-generator` 0.2.1:** lê o contexto bruto e o `metadata.json` do
+  board no caminho novo.
+
 ## [Pool 0.12.0] - 2026-10-03
 
 ### Adicionado

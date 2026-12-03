@@ -7,7 +7,7 @@
 #   scripts/fetch-raw-context.sh <ticket> --provider jira     # força o board
 #   scripts/fetch-raw-context.sh <ticket> --refresh            # ignora cache e busca de novo
 #
-# Grava tudo em <base>/temp/<ticket>/context-raw/raw/ (base = $CRG_BASE_DIR
+# Grava tudo em <base>/temp/contexts/<ticket>/context-raw/raw/ (base = $CRG_BASE_DIR
 # ou o diretório atual): ticket.json, ticket.md, metadata.json,
 # attachments.json, attachments/<id>.<ext> (baixados),
 # attachments-manifest.md. Não decide
@@ -66,7 +66,7 @@ for bin in jq curl; do
 done
 
 SLUG="$(printf '%s' "$TICKET" | tr -c 'A-Za-z0-9._-' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')"
-CTX_DIR="$BASE_DIR/temp/$SLUG/context-raw"
+CTX_DIR="$BASE_DIR/temp/contexts/$SLUG/context-raw"
 RAW="$CTX_DIR/raw"
 mkdir -p "$RAW"
 
