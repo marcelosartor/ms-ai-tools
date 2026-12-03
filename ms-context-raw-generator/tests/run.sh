@@ -77,7 +77,7 @@ echo "-- prompt injection --"
 
 d="$WORK/proj"; mkdir -p "$d"; git init -q "$d"
 run_fetch "$d" 86abc123 --provider clickup >/dev/null 2>&1
-raw="$d/temp/86abc123/context-raw/raw"
+raw="$d/temp/contexts/86abc123/context-raw/raw"
 status="$raw/context-status.json"
 
 assert_ok "coleta termina" test -s "$raw/ticket.md"

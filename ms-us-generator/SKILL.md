@@ -3,7 +3,7 @@ name: ms-us-generator
 description: Gera uma ou mais histórias de usuário (US) em markdown, com critérios de aceite em Gherkin (Dado/Quando/Então), a partir de um ticket de board, um arquivo local ou texto colado — etapa do fluxo de Spec-Driven Development (SDD) do pool que antecede o PRD. Use quando o usuário pedir para gerar US, histórias de usuário, critérios de aceite de um ticket, ou quando o ms-prd-generator precisar das US para montar o PRD. Aceita --ticket <id>, --file <caminho> ou --text "<conteúdo>", e --id <número>.
 license: Apache-2.0
 metadata:
-  version: 0.2.0
+  version: 0.2.1
   requires: [ms-context-raw-generator]
 ---
 
@@ -69,7 +69,7 @@ O ID da US dentro do documento é `US-<número>-<seq>` (ex.:
 
    - **Ticket**: invocar a skill `ms-context-raw-generator` com o id (e
      `--refresh`, se passado). Ela devolve o caminho de
-     `temp/<ticket>/context-raw/context-raw-<ticket>.md` e o de
+     `temp/contexts/<ticket>/context-raw/context-raw-<ticket>.md` e o de
      `raw/metadata.json` — ler o contexto inteiro. Se a skill não estiver
      instalada ou falhar (credencial ausente, ticket não encontrado),
      reportar o motivo e parar — não gerar US a partir de suposição.
@@ -117,7 +117,7 @@ O ID da US dentro do documento é `US-<número>-<seq>` (ex.:
 
    ```bash
    scripts/meta-init.sh <número> --origem ticket|file|text [--ref <id|caminho>] \
-     [--board-metadata temp/<ticket>/context-raw/raw/metadata.json]
+     [--board-metadata temp/contexts/<ticket>/context-raw/raw/metadata.json]
    ```
 
    O script preenche o que dá sem IA (status, prioridade e plataforma

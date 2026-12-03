@@ -295,8 +295,8 @@ Code o que cada regra cobre na sua versão.
 | **[ms-ticket-generator](ms-ticket-generator/README.md)** | Especificação | 0.1.0 | `/ms-ticket-generator` | — |
 | **[ms-ticket-include-board](ms-ticket-include-board/README.md)** | Especificação | 0.1.0 | `/ms-ticket-include-board` | ClickUp, Jira **ou** Linear (com permissão de criar) |
 | **[ms-prd-generator](ms-prd-generator/README.md)** | Especificação | 0.4.0 | `/ms-prd-generator` | (delega ao ms-us-generator) |
-| **[ms-us-generator](ms-us-generator/README.md)** | Especificação | 0.2.0 | `/ms-us-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
-| **[ms-context-raw-generator](ms-context-raw-generator/README.md)** | Especificação | 0.3.0 | `/ms-context-raw-generator` | ClickUp, Jira **ou** Linear |
+| **[ms-us-generator](ms-us-generator/README.md)** | Especificação | 0.2.1 | `/ms-us-generator` | (delega ao ms-context-raw-generator, se a origem for ticket) |
+| **[ms-context-raw-generator](ms-context-raw-generator/README.md)** | Especificação | 0.4.0 | `/ms-context-raw-generator` | ClickUp, Jira **ou** Linear |
 | **[grill-me](grill-me/README.md)** ¹ | Especificação | (sem versão) | `/grill-me` | — |
 | **[grilling](grilling/README.md)** ¹ | Especificação | (sem versão) | (chamada pelo `grill-me`) | — |
 | **[tlc-spec-driven](tlc-spec-driven/README.md)** ¹ | Especificação, planejamento e implementação | 3.3.0 | `/tlc-spec-driven` | — |
