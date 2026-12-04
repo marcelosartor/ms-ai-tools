@@ -7,7 +7,7 @@ run_detect_f10() { # $1=diretório $2=index.json -- resto = args do script
 }
 
 checklists_file_for() { # $1=diretório do repo (redefinida aqui: f10 roda antes de f5 na ordem alfabética)
-  find "$1/temp/cr" -name checklists.json 2>/dev/null | head -1
+  find "$1/docs-dev/cr" -name checklists.json 2>/dev/null | head -1
 }
 
 f10_monorepo_deps_manifesto_mais_proximo() {

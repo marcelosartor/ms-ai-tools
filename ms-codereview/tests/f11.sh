@@ -7,7 +7,7 @@ run_detect_f11() { # $1=diretório -- resto = args do script
 }
 
 checklists_file_for() { # $1=diretório do repo (redefinida aqui: f11 roda antes de f5 na ordem alfabética)
-  find "$1/temp/cr" -name checklists.json 2>/dev/null | head -1
+  find "$1/docs-dev/cr" -name checklists.json 2>/dev/null | head -1
 }
 
 f11_author_ts_nao_ativa() {
@@ -127,7 +127,7 @@ EOF
 
   ( cd "$d" && PATH="$fakebin:$PATH" CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   assert_eq "f11: advisories.md cita GHSA" "true" \
-    "$(grep -q 'GHSA-aaaa-bbbb-cccc' "$d/temp/cr/$base...$head/raw/advisories.md" && echo true || echo false)"
+    "$(grep -q 'GHSA-aaaa-bbbb-cccc' "$d/docs-dev/cr/$base...$head/raw/advisories.md" && echo true || echo false)"
 }
 
 f11_advisories_sem_gh() {
@@ -144,7 +144,7 @@ f11_advisories_sem_gh() {
   # sendo achado por outra chamada do teste, então filtrar PATH é frágil).
   ( cd "$d" && CR_NO_GH=1 CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   assert_eq "f11: sem gh -> não consultado" "true" \
-    "$(grep -q 'não consultado' "$d/temp/cr/$base...$head/raw/advisories.md" && echo true || echo false)"
+    "$(grep -q 'não consultado' "$d/docs-dev/cr/$base...$head/raw/advisories.md" && echo true || echo false)"
 }
 
 f11_author_ts_nao_ativa

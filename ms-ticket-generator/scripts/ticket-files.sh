@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Arquivos de ticket de um <número>, em temp/ticket/ (base = $SDD_BASE_DIR ou o
+# Arquivos de ticket de um <número>, em docs-dev/ticket/ (base = $SDD_BASE_DIR ou o
 # diretório atual). Determinístico, para listar, apagar e nomear sempre do
 # mesmo jeito — é assim que uma regeneração não deixa ticket órfão para trás.
 #
 #   scripts/ticket-files.sh list  <número>               # tickets existentes, um por linha
 #   scripts/ticket-files.sh clean <número>               # apaga os mesmos arquivos, imprime o que apagou
 #   scripts/ticket-files.sh name  <número> <seq> "<título>"
-#                                                    # -> temp/ticket/ticket-<número>-<seq>-<slug>.md
+#                                                    # -> docs-dev/ticket/ticket-<número>-<seq>-<slug>.md
 #
 # `list` e `clean` casam só ticket-<número>-NNN-*.md: o NNN de três
 # dígitos logo depois do número impede que o <número> "fix" pegue os
@@ -18,7 +18,7 @@
 set -euo pipefail
 
 BASE_DIR="${SDD_BASE_DIR:-$PWD}"
-TICKET_DIR="$BASE_DIR/temp/ticket"
+TICKET_DIR="$BASE_DIR/docs-dev/ticket"
 
 usage() {
   sed -n '7,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2

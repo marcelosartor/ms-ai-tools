@@ -52,7 +52,7 @@ new_repo() { # $1=diretório
 }
 
 status_file_for() { # $1=diretório do repo -> caminho do context-status.json (um alvo por fixture)
-  find "$1/temp/cr" -name context-status.json 2>/dev/null | head -1
+  find "$1/docs-dev/cr" -name context-status.json 2>/dev/null | head -1
 }
 
 echo "=== ms-codereview: tests/run.sh ==="

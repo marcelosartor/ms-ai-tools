@@ -28,7 +28,7 @@ EOF
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/run-checks.sh" "$base...$head" --trusted >/dev/null 2>&1 )
   rc=$?
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f2: exit 1 quando teste falha" "1" "$rc"
   assert_eq "f2: test.status falhou" "falhou" "$(jq -r .test.status "$raw")"
@@ -49,7 +49,7 @@ f2_sem_node_modules_nao_roda() {
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/run-checks.sh" "$base...$head" --trusted >/dev/null 2>&1 )
   rc=$?
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f2: sem node_modules -> exit 0" "0" "$rc"
   assert_eq "f2: sem node_modules -> deps indisponível" "indisponível" "$(jq -r .deps.status "$raw")"
@@ -69,7 +69,7 @@ f2_pr_altera_dependencias_nao_instala() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/run-checks.sh" "$base...$head" --trusted >/dev/null 2>&1 )
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f2: PR altera deps -> não reaproveita node_modules" "indisponível" "$(jq -r .deps.status "$raw")"
   assert_eq "f2: motivo cita dependências" "true" "$(jq -e '.deps.reason | contains("dependências")' "$raw")"

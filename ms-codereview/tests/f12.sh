@@ -37,7 +37,7 @@ EOF
   status="$(status_file_for "$d")"
   assert_eq "f12: provider github" "github" "$(jq -r .provider "$status")"
   assert_eq "f12: task_id 42" "42" "$(jq -r .task_id "$status")"
-  assert_eq "f12: ticket.md gerado" "true" "$([ -s "$d/temp/cr/42/raw/ticket.md" ] && echo true || echo false)"
+  assert_eq "f12: ticket.md gerado" "true" "$([ -s "$d/docs-dev/cr/42/raw/ticket.md" ] && echo true || echo false)"
 }
 
 f12_jira_vence_sobre_github() {
@@ -139,7 +139,7 @@ EOF
 
   ( cd "$d" && PATH="$fakebin:$PATH" CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" 7 >/dev/null 2>&1 )
   local ci
-  ci="$(find "$d/temp/cr" -name ci.json | head -1)"
+  ci="$(find "$d/docs-dev/cr" -name ci.json | head -1)"
   assert_eq "f12: ci.json tem o check FAILURE" "FAILURE" "$(jq -r '.[0].state' "$ci")"
 }
 
@@ -171,8 +171,8 @@ run_post_f12() { # $1=diretório $2=head_sha -- resto=args do script
 
 f12_linha_fora_do_diff_recusa() {
   local d="$WORK/f12-fora-diff"
-  mkdir -p "$d/temp/cr/9"
-  cat > "$d/temp/cr/9/review-abc1234.json" <<'EOF'
+  mkdir -p "$d/docs-dev/cr/9"
+  cat > "$d/docs-dev/cr/9/review-abc1234.json" <<'EOF'
 {"commit_id":"deadbeef","event":"COMMENT","body":"ok","comments":[{"path":"a.ts","line":99,"side":"RIGHT","body":"x"}]}
 EOF
   assert_exit "f12: linha fora do diff recusa com exit 5" "5" run_post_f12 "$d" "deadbeef" "9"
@@ -180,8 +180,8 @@ EOF
 
 f12_linha_dentro_do_diff_prossegue() {
   local d="$WORK/f12-dentro-diff"
-  mkdir -p "$d/temp/cr/9"
-  cat > "$d/temp/cr/9/review-abc1234.json" <<'EOF'
+  mkdir -p "$d/docs-dev/cr/9"
+  cat > "$d/docs-dev/cr/9/review-abc1234.json" <<'EOF'
 {"commit_id":"deadbeef","event":"COMMENT","body":"ok","comments":[{"path":"a.ts","line":2,"side":"RIGHT","body":"x"}]}
 EOF
   assert_exit "f12: linha dentro do diff prossegue (exit 0)" "0" run_post_f12 "$d" "deadbeef" "9"

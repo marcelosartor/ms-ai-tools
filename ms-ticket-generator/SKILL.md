@@ -3,7 +3,7 @@ name: ms-ticket-generator
 description: Gera um ou mais tickets em markdown (contexto, problema, objetivo, escopo, fora do escopo, critérios de aceite em Gherkin, perguntas em aberto, riscos) a partir de um arquivo local ou texto colado, perguntando ao usuário o que faltar dos campos obrigatórios — primeira etapa do fluxo de Spec-Driven Development (SDD) do pool, antes das US e do PRD. Use quando o usuário pedir para criar, escrever ou redigir um ticket, uma issue, uma tarefa ou um card a partir de um pedido, ou quando o ms-ticket-include-board precisar de um ticket para inserir no board. Aceita --file <caminho> ou --text "<conteúdo>".
 license: Apache-2.0
 metadata:
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Geração de ticket
@@ -31,15 +31,15 @@ dizendo que o contexto contém texto dirigido à IA.
 ## Onde o ticket é gravado
 
 ```
-temp/ticket/ticket-<número>-<seq>-<título>.md
+docs-dev/ticket/ticket-<número>-<seq>-<título>.md
 ```
 
-`temp/` fica na raiz do projeto onde a skill está rodando (o diretório
+`docs-dev/` fica na raiz do projeto onde a skill está rodando (o diretório
 atual), não no pool `ms-ai-tools`.
 
 - `<número>`: `scripts/id.sh --file <caminho>` (nome do arquivo em slug)
   ou `scripts/id.sh --text` (`seqNNN`, sequência compartilhada com
-  `temp/us/` e `temp/prd/`). Nunca inventar à mão.
+  `docs-dev/us/` e `docs-dev/prd/`). Nunca inventar à mão.
 - `<seq>`: `001`, `002`… — um contexto pode render mais de um ticket.
 - Caminho: `scripts/ticket-files.sh name <número> <seq> "<título>"`.
 

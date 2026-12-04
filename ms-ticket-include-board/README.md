@@ -28,7 +28,7 @@ colar** e sem perder a estrutura:
 contexto (arquivo ou texto)
         │
         ▼
-ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md
+ms-ticket-generator ──▶ docs-dev/ticket/ticket-<n>-<seq>-<título>.md
         │                         │
         ▼ (opcional)              │
 ms-ticket-include-board ──▶ board │                                     ◀── você está aqui
@@ -38,7 +38,7 @@ ms-ticket-include-board ──▶ board │                                     
                        ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
                              │                            │
                              ▼                            ▼
-                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                  docs-dev/prd/prd-<n>.md     docs-dev/us/us-<n>-<seq>-<título>.md
                              │
                              ▼
                       tlc-spec-driven (Design → Tasks → Execute)
@@ -63,8 +63,8 @@ ticket — já com os comentários que o time tiver deixado.
 Exemplos:
 
 ```bash
-/ms-ticket-include-board temp/ticket/ticket-seq001-001-cancelar-pedido-nao-pago.md
-/ms-ticket-include-board temp/ticket/ticket-seq001-001-cancelar-pedido-nao-pago.md --dest jira:ENG
+/ms-ticket-include-board docs-dev/ticket/ticket-seq001-001-cancelar-pedido-nao-pago.md
+/ms-ticket-include-board docs-dev/ticket/ticket-seq001-001-cancelar-pedido-nao-pago.md --dest jira:ENG
 /ms-ticket-include-board --text "Cliente quer cancelar pedido ainda não pago pelo app"
 ```
 

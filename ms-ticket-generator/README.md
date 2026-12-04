@@ -34,7 +34,7 @@ O objetivo é fechar o pedido **antes** de alguém começar a especificar:
 contexto (arquivo ou texto)
         │
         ▼
-ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md      ◀── você está aqui
+ms-ticket-generator ──▶ docs-dev/ticket/ticket-<n>-<seq>-<título>.md      ◀── você está aqui
         │                         │
         ▼ (opcional)              │
 ms-ticket-include-board ──▶ board │
@@ -44,7 +44,7 @@ ms-ticket-include-board ──▶ board │
                        ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
                              │                            │
                              ▼                            ▼
-                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                  docs-dev/prd/prd-<n>.md     docs-dev/us/us-<n>-<seq>-<título>.md
                              │
                              ▼
                       tlc-spec-driven (Design → Tasks → Execute)
@@ -57,7 +57,7 @@ documento) no ticket que as demais consomem. Daí há dois caminhos:
   cria o ticket no ClickUp, no Jira ou no Linear, e o fluxo segue com
   `/ms-prd-generator --ticket <id>` — o time vê e comenta o ticket onde já
   trabalha.
-- **Direto**: `/ms-prd-generator --file temp/ticket/ticket-….md` gera as
+- **Direto**: `/ms-prd-generator --file docs-dev/ticket/ticket-….md` gera as
   US e o PRD a partir do arquivo, sem passar pelo board. As US e o PRD
   herdam o número do ticket (`ticket-seq001-002-….md` → `us-seq001-002-…`,
   `prd-seq001-002.md`).
@@ -84,11 +84,11 @@ Exemplos:
 Grava na raiz do projeto onde a skill está rodando (não no pool):
 
 ```
-temp/ticket/ticket-<número>-<seq>-<título>.md    ex.: ticket-seq001-001-cancelar-pedido-nao-pago.md
+docs-dev/ticket/ticket-<número>-<seq>-<título>.md    ex.: ticket-seq001-001-cancelar-pedido-nao-pago.md
 ```
 
 - `<número>`: o nome do arquivo de origem em slug, ou `seqNNN` para texto
-  colado — sequência compartilhada com `temp/us/` e `temp/prd/`.
+  colado — sequência compartilhada com `docs-dev/us/` e `docs-dev/prd/`.
 - `<seq>`: `001`, `002`… — um contexto pode render mais de um ticket.
 - `<título>`: o título do ticket, curto e no infinitivo, em slug.
 

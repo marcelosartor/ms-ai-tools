@@ -103,7 +103,7 @@ f20_run_checks_exige_trusted() {
   chmod +x "$fakebin/npm"
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
-  raw="$(find "$d/temp/cr" -name checks.json -o -name context-status.json | head -1)"; raw="$(dirname "$raw")"
+  raw="$(find "$d/docs-dev/cr" -name checks.json -o -name context-status.json | head -1)"; raw="$(dirname "$raw")"
 
   ( cd "$d" && PATH="$fakebin:$PATH" CR_BASE_DIR="$d" "$SKILL_DIR/scripts/run-checks.sh" "$base...$head" --keep >/dev/null 2>&1 )
   rc=$?

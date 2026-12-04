@@ -6,7 +6,7 @@
 
 node_modules/
 *.tgz
-temp/
+docs-dev/
 
 # especificações de desenvolvimento do pool; não são produto instalável
 docs/

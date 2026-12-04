@@ -5,7 +5,7 @@ Lido no passo 10 do `SKILL.md`.
 Depois da recomendação, oferecer um rascunho pronto para colar, dentro de
 um bloco de código para facilitar a cópia.
 
-Junto do texto, gravar `temp/cr/<alvo>/review-<sha7 de head_sha>.json` no
+Junto do texto, gravar `docs-dev/cr/<alvo>/review-<sha7 de head_sha>.json` no
 formato que `gh api repos/{owner}/{repo}/pulls/{n}/reviews` aceita:
 
 ```json

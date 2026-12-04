@@ -33,7 +33,7 @@ usa o conceito; texto, templates e código são do pool.
 contexto (arquivo ou texto)
         │
         ▼
-ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md
+ms-ticket-generator ──▶ docs-dev/ticket/ticket-<n>-<seq>-<título>.md
         │                         │
         ▼ (opcional)              │
 ms-ticket-include-board ──▶ board │
@@ -43,7 +43,7 @@ ms-ticket-include-board ──▶ board │
                        ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
                              │                            │
                              ▼                            ▼
-                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                  docs-dev/prd/prd-<n>.md     docs-dev/us/us-<n>-<seq>-<título>.md
                              │
                              ▼
                       tlc-spec-driven (Design → Tasks → Execute)
@@ -226,13 +226,13 @@ Com `--ticket`, `--file` ou `--text`, a skill calcula o `<número>` e
 chama o [ms-us-generator](../ms-us-generator/README.md) com a mesma
 origem e esse número, para US e PRD saírem amarrados. Se já existirem US
 para o número, o `ms-us-generator` pergunta se reaproveita ou regenera.
-Com `--us`, pula a geração e usa `temp/us/us-<número>-*.md` como estão.
+Com `--us`, pula a geração e usa `docs-dev/us/us-<número>-*.md` como estão.
 
-Grava em `temp/prd/prd-<número>.md`, na raiz do projeto onde a skill
+Grava em `docs-dev/prd/prd-<número>.md`, na raiz do projeto onde a skill
 está rodando (não no pool). O número é o id do ticket, o nome do arquivo
 em slug (o número do ticket, se o arquivo for um ticket do
 `ms-ticket-generator`) ou um sequencial `seqNNN` compartilhado com
-`temp/ticket/` e `temp/us/`. Rodar de
+`docs-dev/ticket/` e `docs-dev/us/`. Rodar de
 novo para o mesmo número pergunta antes de sobrescrever o PRD.
 
 Status sai `Rascunho` e o DoR e o DoD saem desmarcados: quem avalia é

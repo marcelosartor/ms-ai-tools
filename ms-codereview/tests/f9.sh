@@ -33,7 +33,7 @@ f9_monorepo_dois_pacotes() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f9 "$d" "$base...$head"
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f9: dois pacotes detectados" "2" "$(jq '.packages | length' "$raw")"
   assert_eq "f9: pacote apps/api presente" "true" "$(jq -e '[.packages[].dir] | index("apps/api") != null' "$raw")"
@@ -76,7 +76,7 @@ f9_baseline_typecheck_preexistente() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f9 "$d" "$base...$head"
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f9: typecheck ok quando erro já existia na base" "ok" "$(jq -r '.packages[0].typecheck.status' "$raw")"
   assert_eq "f9: preexisting=1" "1" "$(jq -r '.packages[0].typecheck.preexisting' "$raw")"
@@ -99,7 +99,7 @@ f9_baseline_typecheck_erro_novo() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f9 "$d" "$base...$head"
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f9: typecheck falhou com erro novo" "falhou" "$(jq -r '.packages[0].typecheck.status' "$raw")"
   assert_eq "f9: new=1" "1" "$(jq -r '.packages[0].typecheck.new' "$raw")"
@@ -118,7 +118,7 @@ f9_keep_mantem_worktree() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f9 "$d" "$base...$head" --keep
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
   wt="$(jq -r '.worktree' "$raw")"
 
   assert_eq "f9: --keep grava caminho do worktree" "true" "$([ -n "$wt" ] && [ "$wt" != "null" ] && echo true || echo false)"
@@ -139,7 +139,7 @@ f9_sem_keep_remove_worktree() {
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f9 "$d" "$base...$head"
 
-  assert_eq "f9: sem --keep, worktree não existe" "true" "$([ ! -d "$d/temp/cr/$base...$head/wt" ] && echo true || echo false)"
+  assert_eq "f9: sem --keep, worktree não existe" "true" "$([ ! -d "$d/docs-dev/cr/$base...$head/wt" ] && echo true || echo false)"
 }
 
 f9_gradle_sem_package_json() {
@@ -158,7 +158,7 @@ f9_gradle_sem_package_json() {
   local rc
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/run-checks.sh" "$base...$head" --trusted >/dev/null 2>&1 )
   rc=$?
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f9: gradle sem package.json -> exit 0" "0" "$rc"
   assert_eq "f9: gradle sem package.json -> typecheck não rodou" "não rodou" "$(jq -r '.typecheck.status' "$raw")"
@@ -185,7 +185,7 @@ f9_discovery_por_import_relativo() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f9 "$d" "$base...$head"
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f9: só o teste que importa index entra" "1" "$(jq '.test.files | length' "$raw")"
   assert_eq "f9: é tests/one.spec.ts" "true" "$(jq -e '.test.files | index("tests/one.spec.ts") != null' "$raw")"

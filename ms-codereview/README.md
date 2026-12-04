@@ -273,7 +273,7 @@ descoberta automática de qual arquivo usar dentro de um diretório: o
 casamento entre PR e documento é ambíguo sem uma convenção de nome
 garantida, e adivinhar errado é pior que não ter contexto nenhum.
 
-Grava em `temp/cr/<pr>/raw/`, dentro do repositório revisado:
+Grava em `docs-dev/cr/<pr>/raw/`, dentro do repositório revisado:
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -287,7 +287,7 @@ Grava em `temp/cr/<pr>/raw/`, dentro do repositório revisado:
 | `ci.json`, `ci.md` | estado de cada check do PR (`gh pr checks`) — check vermelho é `blocker:` mesmo sem verificação local |
 
 Revisão do mesmo alvo depois de o autor empurrar commits é incremental: a
-skill grava `temp/cr/<alvo>/report-<sha7>.md` a cada rodada, e a próxima
+skill grava `docs-dev/cr/<alvo>/report-<sha7>.md` a cada rodada, e a próxima
 lê `previous_report`/`previous_sha` em `context-status.json` para revisar
 só o delta e marcar achado anterior como resolvido, aberto ou novo.
 
@@ -296,10 +296,10 @@ o script classifica sozinho pelo diff (`mechanical`/`mechanical_kind` em
 `context-status.json`) e, quando reconhece um, nem tenta ticket nem
 `--spec-file` — a própria mudança já é a spec.
 
-O script acrescenta `temp/` ao `.gitignore` do projeto na primeira execução
+O script acrescenta `docs-dev/` ao `.gitignore` do projeto na primeira execução
 — só se o caminho ainda não estiver ignorado, e criando o arquivo se não
 existir. `CR_SKIP_GITIGNORE=1` desliga esse comportamento; `CR_BASE_DIR` muda
-onde o `temp/` é criado.
+onde o `docs-dev/` é criado.
 
 ### Códigos de saída
 
@@ -326,7 +326,7 @@ Cada revisão devolve três blocos, nesta ordem:
    cobriu. É insumo: quem decide é você.
 3. **Comentário para o PR** — rascunho pronto para colar, na primeira pessoa,
    no idioma do PR e sem o jargão de severidade da skill. Junto, a skill
-   grava `temp/cr/<pr>/review-<sha7>.json` no formato de review inline do
+   grava `docs-dev/cr/<pr>/review-<sha7>.json` no formato de review inline do
    GitHub (`comments[]` com `path`/`line`/`body`).
 
 ## Verificações (typecheck e testes)
@@ -356,7 +356,7 @@ tocou, mais os que importam algum arquivo tocado pelo caminho relativo
 (`'../src/a/b'`, não pelo nome nu — `index.ts` não casa a suíte inteira).
 
 Quando typecheck ou teste falha no head, monta um segundo worktree em
-`base_sha` (`temp/cr/<alvo>/wt-base`, sempre removido ao final) e roda o
+`base_sha` (`docs-dev/cr/<alvo>/wt-base`, sempre removido ao final) e roda o
 mesmo comando lá: erro de typecheck que já existia na base sai da lista
 (`checks.json` marca `preexisting`); teste que já falhava na base entra
 como pré-existente, não como falha do PR. Sem `package.json` no caminho de

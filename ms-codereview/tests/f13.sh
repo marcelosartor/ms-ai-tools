@@ -38,7 +38,7 @@ f13_prove_fix_proves() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f13 "$d" "$base...$head" --prove-fix
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f13: prove_fix=proves" "proves" "$(jq -r .prove_fix "$raw")"
 }
@@ -59,7 +59,7 @@ f13_prove_fix_does_not_prove() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f13 "$d" "$base...$head" --prove-fix
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f13: prove_fix=does_not_prove" "does_not_prove" "$(jq -r .prove_fix "$raw")"
 }
@@ -79,7 +79,7 @@ f13_sem_flag_fica_null() {
 
   ( cd "$d" && CR_BASE_DIR="$d" "$SKILL_DIR/scripts/fetch-context.sh" "$base...$head" >/dev/null 2>&1 )
   run_checks_f13 "$d" "$base...$head"
-  raw="$(find "$d/temp/cr" -name checks.json | head -1)"
+  raw="$(find "$d/docs-dev/cr" -name checks.json | head -1)"
 
   assert_eq "f13: sem --prove-fix, prove_fix é null" "null" "$(jq -r .prove_fix "$raw")"
 }

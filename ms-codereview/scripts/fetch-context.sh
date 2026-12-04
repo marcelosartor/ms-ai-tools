@@ -8,7 +8,7 @@
 #   scripts/fetch-context.sh <pr> --spec-file docs/specs/checkout.md  # sem tracker: usa este arquivo como contexto
 #   scripts/fetch-context.sh main...HEAD               # sem PR; só tenta o ticket pela branch
 #
-# Grava tudo em <base>/temp/cr/<pr>/raw/ (base = $CR_BASE_DIR ou o diretório atual).
+# Grava tudo em <base>/docs-dev/cr/<pr>/raw/ (base = $CR_BASE_DIR ou o diretório atual).
 # O ticket sai sempre nos mesmos arquivos, seja qual for a fonte (tracker ou
 # --spec-file): raw/ticket.md, raw/ticket.json, raw/ticket-comments.json.
 # Todo texto de terceiros (corpo e comentários do PR, ticket) sai higienizado
@@ -84,10 +84,10 @@ for bin in jq curl; do
 done
 
 SLUG="$(printf '%s' "$TARGET" | tr -c 'A-Za-z0-9._-' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')"
-RAW="$BASE_DIR/temp/cr/$SLUG/raw"
+RAW="$BASE_DIR/docs-dev/cr/$SLUG/raw"
 mkdir -p "$RAW"
 
-# ---------- 0. manter temp/ fora do versionamento ----------
+# ---------- 0. manter docs-dev/ fora do versionamento ----------
 # Idempotente: só escreve se o caminho ainda não estiver ignorado por algum
 # .gitignore (local, do repo ou global). CR_SKIP_GITIGNORE=1 desliga.
 ensure_gitignore() {
@@ -98,12 +98,12 @@ ensure_gitignore() {
   root="$(git -C "$BASE_DIR" rev-parse --show-toplevel 2>/dev/null)" || return 0
   [ -n "$root" ] || return 0
 
-  # --no-index: com arquivo versionado dentro de temp/, o check-ignore comum
-  # responde "não ignorado" mesmo com temp/ no .gitignore, e o bloco seria
+  # --no-index: com arquivo versionado dentro de docs-dev/, o check-ignore comum
+  # responde "não ignorado" mesmo com docs-dev/ no .gitignore, e o bloco seria
   # acrescentado de novo a cada execução.
-  git -C "$root" check-ignore -q --no-index "$BASE_DIR/temp" 2>/dev/null && return 0
+  git -C "$root" check-ignore -q --no-index "$BASE_DIR/docs-dev" 2>/dev/null && return 0
 
-  rel="$(realpath --relative-to="$root" "$BASE_DIR/temp" 2>/dev/null || echo temp)"
+  rel="$(realpath --relative-to="$root" "$BASE_DIR/docs-dev" 2>/dev/null || echo docs-dev)"
   file="$root/.gitignore"
 
   if [ -e "$file" ] && [ ! -w "$file" ]; then
@@ -146,10 +146,10 @@ DIFF_BASE_SHA=""
 DIFF_HEAD_SHA=""
 
 # ---------- revisão anterior (F3: re-review incremental) ----------
-# Report de rodada anterior vive em temp/cr/<alvo>/ (irmão de raw/, não
+# Report de rodada anterior vive em docs-dev/cr/<alvo>/ (irmão de raw/, não
 # dentro), nomeado report-<sha7>.md. Calculado cedo — não depende de PR
 # nem de ticket — para entrar em toda escrita de status.
-REPORT_DIR="$BASE_DIR/temp/cr/$SLUG"
+REPORT_DIR="$BASE_DIR/docs-dev/cr/$SLUG"
 PREVIOUS_REPORT=""
 PREVIOUS_SHA=""
 for rf in "$REPORT_DIR"/report-*.md; do

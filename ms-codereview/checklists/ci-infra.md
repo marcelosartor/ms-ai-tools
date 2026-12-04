@@ -33,7 +33,7 @@ Aplicar apenas ao que o diff efetivamente toca.
   container é achado.
 - Segredo em `ARG`/`ENV`/layer: fica na imagem. Montar em runtime ou
   usar `--secret`.
-- `.dockerignore` exclui `.git`, `node_modules`, `.env`, `temp/`.
+- `.dockerignore` exclui `.git`, `node_modules`, `.env`, `docs-dev/`.
 - Ordem de layers: dependências antes do código, para cache; `COPY . .`
   antes do `npm ci` invalida tudo.
 - `HEALTHCHECK` ou probe equivalente; app que trava sem morrer não é

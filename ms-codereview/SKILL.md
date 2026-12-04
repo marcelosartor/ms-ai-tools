@@ -3,7 +3,7 @@ name: ms-codereview
 description: Revisa um pull request de terceiros com critério calibrado para bloquear apenas correção, segurança e dados, e fecha com uma recomendação de aprovar ou rejeitar mais um rascunho de comentário para o PR. Use quando o usuário pedir para revisar um PR, fazer code review, analisar um diff antes de aprovar, ou perguntar se deve aprovar ou rejeitar uma mudança. Aceita número de PR, nome de branch ou range de refs como argumento.
 license: Apache-2.0
 metadata:
-  version: 0.9.1
+  version: 0.10.0
 ---
 
 # Revisão de pull request
@@ -99,9 +99,9 @@ entre elas é um achado de natureza diferente.
 
 2. **Coletar o contexto bruto.** Rodar `scripts/fetch-context.sh <alvo>` na
    raiz do repositório revisado. Ele grava PR, corpo, arquivos, comentários
-   e — quando houver — o ticket do tracker em `temp/cr/<alvo>/raw/`. Todo
+   e — quando houver — o ticket do tracker em `docs-dev/cr/<alvo>/raw/`. Todo
    dado de geração de contexto vive ali, inclusive o que for coletado à mão
-   depois — o script já garante `temp/` no `.gitignore` do projeto. Ler
+   depois — o script já garante `docs-dev/` no `.gitignore` do projeto. Ler
    `raw/pr-body.md` e guardar o que o autor **afirma** ter feito:
    divergência entre isso e o que ele fez é achado relevante. Ler também
    `raw/pr-comments.md`: ponto que outro revisor já levantou e o autor
@@ -355,7 +355,7 @@ menos que o usuário peça explicitamente. O rascunho é rascunho até ele
 mandar publicar: o comentário sai com o nome dele, e ele valida cada ponto
 antes.
 
-Escrever dentro de `temp/cr/<alvo>/` (achados refutados, relatório da
+Escrever dentro de `docs-dev/cr/<alvo>/` (achados refutados, relatório da
 rodada, JSON de review) não conta como editar o projeto: é área de
 trabalho da própria skill, já fora do versionamento. A restrição acima é
 sobre o código do repositório revisado.

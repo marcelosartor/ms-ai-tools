@@ -3,7 +3,7 @@ name: ms-us-generator
 description: Gera uma ou mais histórias de usuário (US) em markdown, com critérios de aceite em Gherkin (Dado/Quando/Então), a partir de um ticket de board, um arquivo local ou texto colado — etapa do fluxo de Spec-Driven Development (SDD) do pool que antecede o PRD. Use quando o usuário pedir para gerar US, histórias de usuário, critérios de aceite de um ticket, ou quando o ms-prd-generator precisar das US para montar o PRD. Aceita --ticket <id>, --file <caminho> ou --text "<conteúdo>", e --id <número>.
 license: Apache-2.0
 metadata:
-  version: 0.2.1
+  version: 0.3.0
   requires: [ms-context-raw-generator]
 ---
 
@@ -42,11 +42,11 @@ de injeção, repetir o aviso ao usuário ao reportar as US.
 ## Onde as US são gravadas
 
 ```
-temp/us/us-<número>-<seq>-<título>.md    uma por história
-temp/us/us-<número>-meta.json            metadados comuns + lista das US
+docs-dev/us/us-<número>-<seq>-<título>.md    uma por história
+docs-dev/us/us-<número>-meta.json            metadados comuns + lista das US
 ```
 
-`temp/` fica na raiz do projeto onde a skill está rodando (o diretório
+`docs-dev/` fica na raiz do projeto onde a skill está rodando (o diretório
 atual), não no pool `ms-ai-tools`.
 
 - `<número>` — `--id`, se passado; senão `scripts/id.sh --ticket <id>` /
@@ -69,7 +69,7 @@ O ID da US dentro do documento é `US-<número>-<seq>` (ex.:
 
    - **Ticket**: invocar a skill `ms-context-raw-generator` com o id (e
      `--refresh`, se passado). Ela devolve o caminho de
-     `temp/contexts/<ticket>/context-raw/context-raw-<ticket>.md` e o de
+     `docs-dev/contexts/<ticket>/context-raw/context-raw-<ticket>.md` e o de
      `raw/metadata.json` — ler o contexto inteiro. Se a skill não estiver
      instalada ou falhar (credencial ausente, ticket não encontrado),
      reportar o motivo e parar — não gerar US a partir de suposição.
@@ -77,7 +77,7 @@ O ID da US dentro do documento é `US-<número>-<seq>` (ex.:
    - **Texto**: usar o conteúdo passado, direto.
 
    **Ticket do `ms-ticket-generator`.** Quando o contexto é um ticket do
-   pool — arquivo `temp/ticket/ticket-*.md`, ou ticket de board criado
+   pool — arquivo `docs-dev/ticket/ticket-*.md`, ou ticket de board criado
    pelo `ms-ticket-include-board` (mesma estrutura na descrição: Contexto,
    Problema, Objetivo, Escopo, Fora do escopo, Critérios de aceite em
    rascunho, Perguntas em aberto `P-xx`…) —, aproveitar a estrutura em vez
@@ -117,7 +117,7 @@ O ID da US dentro do documento é `US-<número>-<seq>` (ex.:
 
    ```bash
    scripts/meta-init.sh <número> --origem ticket|file|text [--ref <id|caminho>] \
-     [--board-metadata temp/contexts/<ticket>/context-raw/raw/metadata.json]
+     [--board-metadata docs-dev/contexts/<ticket>/context-raw/raw/metadata.json]
    ```
 
    O script preenche o que dá sem IA (status, prioridade e plataforma

@@ -77,7 +77,7 @@ echo "-- prompt injection --"
 
 d="$WORK/proj"; mkdir -p "$d"; git init -q "$d"
 run_fetch "$d" 86abc123 --provider clickup >/dev/null 2>&1
-raw="$d/temp/contexts/86abc123/context-raw/raw"
+raw="$d/docs-dev/contexts/86abc123/context-raw/raw"
 status="$raw/context-status.json"
 
 assert_ok "coleta termina" test -s "$raw/ticket.md"
@@ -162,14 +162,14 @@ assert_eq "linear: sem pai, épico = projeto" "Checkout" "$(jq -r .epico <<<"$l"
 
 echo "-- .gitignore --"
 
-d="$WORK/gi"; mkdir -p "$d/temp"; git init -q "$d"
-echo x > "$d/temp/versionado.md"
+d="$WORK/gi"; mkdir -p "$d/docs-dev"; git init -q "$d"
+echo x > "$d/docs-dev/versionado.md"
 git -C "$d" -c user.email=t@t -c user.name=t add -A >/dev/null
 git -C "$d" -c user.email=t@t -c user.name=t commit -qm base
 run_fetch "$d" 86abc123 --provider clickup >/dev/null 2>&1
 run_fetch "$d" 86abc123 --provider clickup --refresh >/dev/null 2>&1
-assert_eq "temp/ entra no .gitignore uma vez só, mesmo com arquivo versionado em temp/" \
-  "1" "$(grep -cx 'temp/' "$d/.gitignore")"
+assert_eq "docs-dev/ entra no .gitignore uma vez só, mesmo com arquivo versionado em docs-dev/" \
+  "1" "$(grep -cx 'docs-dev/' "$d/.gitignore")"
 
 echo
 echo "$PASS ok, $FAIL falhas"

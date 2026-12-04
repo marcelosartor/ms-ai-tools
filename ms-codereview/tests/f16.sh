@@ -7,7 +7,7 @@ run_detect_f16() { # $1=diretório -- resto = args do script
 }
 
 checklists_file_for() { # redefinida aqui: f16 roda antes de f5 na ordem alfabética
-  find "$1/temp/cr" -name checklists.json 2>/dev/null | head -1
+  find "$1/docs-dev/cr" -name checklists.json 2>/dev/null | head -1
 }
 
 f16_compose_por_manifest_e_variante() {

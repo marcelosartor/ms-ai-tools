@@ -34,9 +34,9 @@ Exemplos:
 /ms-context-raw-generator ENG-451 --provider linear
 ```
 
-Grava em `temp/contexts/<ticket>/context-raw/context-raw-<ticket>.md`, na raiz do
+Grava em `docs-dev/contexts/<ticket>/context-raw/context-raw-<ticket>.md`, na raiz do
 projeto onde a skill está rodando (não no pool). Os dados brutos da coleta
-ficam ao lado, em `temp/contexts/<ticket>/context-raw/raw/` — entre eles
+ficam ao lado, em `docs-dev/contexts/<ticket>/context-raw/raw/` — entre eles
 `metadata.json`, com os campos estruturados do ticket normalizados nas
 mesmas chaves para os três boards (status, prioridade, responsáveis,
 autor, épico/pai, labels, datas). É dele que o `ms-us-generator` tira os

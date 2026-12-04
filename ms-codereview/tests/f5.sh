@@ -7,7 +7,7 @@ run_detect() { # $1=diretório do repo -- resto = args do script
 }
 
 checklists_file_for() { # $1=diretório do repo
-  find "$1/temp/cr" -name checklists.json 2>/dev/null | head -1
+  find "$1/docs-dev/cr" -name checklists.json 2>/dev/null | head -1
 }
 
 f5_react_por_paths_e_pgvector_por_content() {

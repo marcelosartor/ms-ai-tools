@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Publica no GitHub o review inline gerado pela skill em
-# temp/cr/<pr>/review-<sha7>.json. A skill nunca chama este script
+# docs-dev/cr/<pr>/review-<sha7>.json. A skill nunca chama este script
 # sozinha — só o usuário, quando decidir publicar.
 #
 #   scripts/post-review.sh <pr>                 # usa o review-<sha7>.json mais recente
@@ -44,7 +44,7 @@ printf '%s' "$TARGET" | grep -qE '^[0-9]+$' \
 command -v jq >/dev/null 2>&1 || { echo "'jq' não encontrado no PATH." >&2; exit 2; }
 command -v gh >/dev/null 2>&1 || { echo "'gh' não encontrado no PATH." >&2; exit 2; }
 
-REPORT_DIR="$BASE_DIR/temp/cr/$TARGET"
+REPORT_DIR="$BASE_DIR/docs-dev/cr/$TARGET"
 
 if [ -n "$SHA_OVERRIDE" ]; then
   REVIEW_FILE="$REPORT_DIR/review-$SHA_OVERRIDE.json"

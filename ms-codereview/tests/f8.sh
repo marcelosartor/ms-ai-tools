@@ -17,9 +17,9 @@ f8_ancestral_true() {
   git -C "$d" commit -qam "commit anterior"
   prev_sha="$(git -C "$d" rev-parse HEAD)"
 
-  mkdir -p "$d/temp/cr/base...head"
+  mkdir -p "$d/docs-dev/cr/base...head"
   printf '<!-- achados\nblocker | a.ts:1 | exemplo | y\n-->\n' \
-    > "$d/temp/cr/base...head/report-$(git -C "$d" rev-parse --short "$prev_sha").md"
+    > "$d/docs-dev/cr/base...head/report-$(git -C "$d" rev-parse --short "$prev_sha").md"
 
   echo z > "$d/a.ts"
   git -C "$d" commit -qam "commit novo"
@@ -46,9 +46,9 @@ f8_nao_ancestral_false() {
   echo z > "$d/a.ts"
   git -C "$d" commit -qam "commit da branch do PR"
 
-  mkdir -p "$d/temp/cr/base...head"
+  mkdir -p "$d/docs-dev/cr/base...head"
   printf '<!-- achados\nblocker | a.ts:1 | exemplo | w\n-->\n' \
-    > "$d/temp/cr/base...head/report-$(git -C "$d" rev-parse --short "$other_sha").md"
+    > "$d/docs-dev/cr/base...head/report-$(git -C "$d" rev-parse --short "$other_sha").md"
 
   run_fetch_f8 "$d" "base...head"
   status="$(status_file_for "$d")"
@@ -65,9 +65,9 @@ f8_sha_inexistente_null() {
   echo y > "$d/a.ts"
   git -C "$d" commit -qam head
 
-  mkdir -p "$d/temp/cr/base...head"
+  mkdir -p "$d/docs-dev/cr/base...head"
   printf '<!-- achados\nblocker | a.ts:1 | exemplo | y\n-->\n' \
-    > "$d/temp/cr/base...head/report-0000000.md"
+    > "$d/docs-dev/cr/base...head/report-0000000.md"
 
   run_fetch_f8 "$d" "base...head"
   status="$(status_file_for "$d")"
@@ -87,9 +87,9 @@ f8_meta_base_moved() {
   git -C "$d" commit -qam "commit anterior"
   prev_sha="$(git -C "$d" rev-parse HEAD)"
 
-  mkdir -p "$d/temp/cr/base...head"
+  mkdir -p "$d/docs-dev/cr/base...head"
   printf '<!-- meta\nhead_sha: %s\nbase_sha: %s\n-->\n<!-- achados\n-->\n' \
-    "$prev_sha" "$base1_sha" > "$d/temp/cr/base...head/report-$(git -C "$d" rev-parse --short "$prev_sha").md"
+    "$prev_sha" "$base1_sha" > "$d/docs-dev/cr/base...head/report-$(git -C "$d" rev-parse --short "$prev_sha").md"
 
   echo z > "$d/a.ts"
   git -C "$d" commit -qam "commit novo"

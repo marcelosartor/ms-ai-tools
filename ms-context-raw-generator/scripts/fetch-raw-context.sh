@@ -7,7 +7,7 @@
 #   scripts/fetch-raw-context.sh <ticket> --provider jira     # força o board
 #   scripts/fetch-raw-context.sh <ticket> --refresh            # ignora cache e busca de novo
 #
-# Grava tudo em <base>/temp/contexts/<ticket>/context-raw/raw/ (base = $CRG_BASE_DIR
+# Grava tudo em <base>/docs-dev/contexts/<ticket>/context-raw/raw/ (base = $CRG_BASE_DIR
 # ou o diretório atual): ticket.json, ticket.md, metadata.json,
 # attachments.json, attachments/<id>.<ext> (baixados),
 # attachments-manifest.md. Não decide
@@ -66,11 +66,11 @@ for bin in jq curl; do
 done
 
 SLUG="$(printf '%s' "$TICKET" | tr -c 'A-Za-z0-9._-' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')"
-CTX_DIR="$BASE_DIR/temp/contexts/$SLUG/context-raw"
+CTX_DIR="$BASE_DIR/docs-dev/contexts/$SLUG/context-raw"
 RAW="$CTX_DIR/raw"
 mkdir -p "$RAW"
 
-# ---------- manter temp/ fora do versionamento ----------
+# ---------- manter docs-dev/ fora do versionamento ----------
 # Idempotente: só escreve se o caminho ainda não estiver ignorado por algum
 # .gitignore (local, do repo ou global). CRG_SKIP_GITIGNORE=1 desliga.
 ensure_gitignore() {
@@ -81,12 +81,12 @@ ensure_gitignore() {
   root="$(git -C "$BASE_DIR" rev-parse --show-toplevel 2>/dev/null)" || return 0
   [ -n "$root" ] || return 0
 
-  # --no-index: com arquivo versionado dentro de temp/, o check-ignore comum
-  # responde "não ignorado" mesmo com temp/ no .gitignore, e o bloco seria
+  # --no-index: com arquivo versionado dentro de docs-dev/, o check-ignore comum
+  # responde "não ignorado" mesmo com docs-dev/ no .gitignore, e o bloco seria
   # acrescentado de novo a cada execução.
-  git -C "$root" check-ignore -q --no-index "$BASE_DIR/temp" 2>/dev/null && return 0
+  git -C "$root" check-ignore -q --no-index "$BASE_DIR/docs-dev" 2>/dev/null && return 0
 
-  rel="$(realpath --relative-to="$root" "$BASE_DIR/temp" 2>/dev/null || echo temp)"
+  rel="$(realpath --relative-to="$root" "$BASE_DIR/docs-dev" 2>/dev/null || echo docs-dev)"
   file="$root/.gitignore"
 
   if [ -e "$file" ] && [ ! -w "$file" ]; then

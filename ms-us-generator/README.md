@@ -23,7 +23,7 @@ falta vira Lacuna, não suposição.
 contexto (arquivo ou texto)
         │
         ▼
-ms-ticket-generator ──▶ temp/ticket/ticket-<n>-<seq>-<título>.md
+ms-ticket-generator ──▶ docs-dev/ticket/ticket-<n>-<seq>-<título>.md
         │                         │
         ▼ (opcional)              │
 ms-ticket-include-board ──▶ board │
@@ -33,7 +33,7 @@ ms-ticket-include-board ──▶ board │
                        ms-prd-generator ──chama──▶ ms-us-generator ──(se --ticket)──▶ ms-context-raw-generator
                              │                            │
                              ▼                            ▼
-                    temp/prd/prd-<n>.md       temp/us/us-<n>-<seq>-<título>.md
+                  docs-dev/prd/prd-<n>.md     docs-dev/us/us-<n>-<seq>-<título>.md
                              │
                              ▼
                       tlc-spec-driven (Design → Tasks → Execute)
@@ -189,14 +189,14 @@ Exemplos:
 Grava na raiz do projeto onde a skill está rodando (não no pool):
 
 ```
-temp/us/us-<número>-<seq>-<título>.md    ex.: us-86ajrqjc7-001-cancelar-pedido-nao-pago.md
-temp/us/us-<número>-meta.json
+docs-dev/us/us-<número>-<seq>-<título>.md    ex.: us-86ajrqjc7-001-cancelar-pedido-nao-pago.md
+docs-dev/us/us-<número>-meta.json
 ```
 
 - `<número>`: o id do ticket; o nome do arquivo em slug (ou o número do
   ticket, se o arquivo for um ticket do `ms-ticket-generator`); ou
-  `seqNNN` para texto colado (sequência compartilhada com `temp/ticket/`
-  e `temp/prd/`, para ticket, US e PRD da mesma origem saírem com o mesmo
+  `seqNNN` para texto colado (sequência compartilhada com `docs-dev/ticket/`
+  e `docs-dev/prd/`, para ticket, US e PRD da mesma origem saírem com o mesmo
   número).
 - `<seq>`: `001`, `002`… — um ticket pode render várias histórias, e o PRD
   daquele número usa todas.
@@ -231,5 +231,5 @@ bash ms-us-generator/tests/run.sh
 ```
 
 Bash puro: confere o número (`id.sh`, inclusive a sequência compartilhada
-com `temp/prd/`), nomes, listagem e limpeza sem tocar outro número
+com `docs-dev/prd/`), nomes, listagem e limpeza sem tocar outro número
 (`us-files.sh`) e o mapeamento de metadados do board (`meta-init.sh`).

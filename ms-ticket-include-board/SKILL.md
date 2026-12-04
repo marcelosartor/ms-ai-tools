@@ -3,7 +3,7 @@ name: ms-ticket-include-board
 description: Insere no board configurado (ClickUp, Jira ou Linear) um ticket gerado pelo ms-ticket-generator — título, descrição, tipo, prioridade e labels — e grava o id e a URL criados de volta no ticket. Aceita um arquivo de ticket, ou um arquivo/texto de contexto, que primeiro vira ticket pelo ms-ticket-generator. Use quando o usuário pedir para criar, abrir, subir, cadastrar ou inserir um ticket, uma issue ou um card no board, no ClickUp, no Jira ou no Linear. Aceita <arquivo de ticket>, --file <caminho> ou --text "<conteúdo>", e --dest <board>:<alvo>.
 license: Apache-2.0
 metadata:
-  version: 0.1.0
+  version: 0.2.0
   requires: [ms-ticket-generator]
 ---
 
@@ -11,7 +11,7 @@ metadata:
 
 Entrada em `$ARGUMENTS`:
 
-- **Arquivo de ticket** (`temp/ticket/ticket-<número>-<seq>-<título>.md`,
+- **Arquivo de ticket** (`docs-dev/ticket/ticket-<número>-<seq>-<título>.md`,
   gerado pelo `ms-ticket-generator`) — insere direto.
 - `--file <caminho>` de um arquivo que **não** é ticket, ou
   `--text "<conteúdo>"` — invoca primeiro a skill `ms-ticket-generator`

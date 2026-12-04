@@ -3,13 +3,13 @@
 # Calcula, de forma determinística, o identificador (<número>) que amarra
 # os tickets, as US e o PRD de uma mesma origem, sem gravar nada:
 #
-#   temp/ticket/ticket-<número>-<seq>-<título>.md   (ms-ticket-generator)
-#   temp/us/us-<número>-<seq>-<título>.md           (ms-us-generator)
-#   temp/prd/prd-<número>.md                        (ms-prd-generator)
+#   docs-dev/ticket/ticket-<número>-<seq>-<título>.md   (ms-ticket-generator)
+#   docs-dev/us/us-<número>-<seq>-<título>.md           (ms-us-generator)
+#   docs-dev/prd/prd-<número>.md                        (ms-prd-generator)
 #
 #   scripts/id.sh --ticket 86ajrqjc7       # -> 86ajrqjc7
 #   scripts/id.sh --file "Fix Exemplo.md"  # -> fix-exemplo
-#   scripts/id.sh --file temp/ticket/ticket-seq001-002-cadastrar-pasta.md
+#   scripts/id.sh --file docs-dev/ticket/ticket-seq001-002-cadastrar-pasta.md
 #                                          # -> seq001-002 (ticket do pool)
 #   scripts/id.sh --text                   # -> seq001 (ou o próximo da sequência)
 #
@@ -17,11 +17,11 @@
 # sequencial. Arquivo de ticket gerado pelo ms-ticket-generator mantém o
 # número e a sequência dele, sem o prefixo e o título — as US e o PRD
 # daquele ticket ficam ligados a ele pelo nome. O sequencial olha
-# temp/ticket/, temp/us/ e temp/prd/ juntos e usa o maior número já tomado
+# docs-dev/ticket/, docs-dev/us/ e docs-dev/prd/ juntos e usa o maior número já tomado
 # em qualquer um deles — senão artefatos avulsos andariam em sequências
 # diferentes e o vínculo entre eles se perderia.
 #
-# Base do diretório temp/ é $SDD_BASE_DIR ou o diretório atual.
+# Base do diretório docs-dev/ é $SDD_BASE_DIR ou o diretório atual.
 #
 # Este script existe idêntico em ms-ticket-generator, ms-us-generator e
 # ms-prd-generator (cada skill é instalada sozinha, então cada uma leva a
@@ -53,7 +53,7 @@ case "$MODE" in
     ;;
   --text)
     last=0
-    for f in "$BASE_DIR"/temp/prd/prd-seq*.md "$BASE_DIR"/temp/us/us-seq* "$BASE_DIR"/temp/ticket/ticket-seq*; do
+    for f in "$BASE_DIR"/docs-dev/prd/prd-seq*.md "$BASE_DIR"/docs-dev/us/us-seq* "$BASE_DIR"/docs-dev/ticket/ticket-seq*; do
       [ -e "$f" ] || continue
       n="$(basename "$f")"
       n="${n#prd-seq}"

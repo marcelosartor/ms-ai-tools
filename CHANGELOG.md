@@ -6,6 +6,21 @@ Versionamento em [semver](https://semver.org): a versão do pool vive em
 dela — ver a seção "Versões" do [README](README.md). Cada versão do pool
 vira uma tag git (`vX.Y.Z`).
 
+## [Pool 0.15.0] - 2026-12-04
+
+### Alterado
+
+- **Pasta de trabalho `temp/` passa a se chamar `docs-dev/` em todas as
+  skills do pool** — `ms-codereview` 0.10.0, `ms-context-raw-generator`
+  0.5.0, `ms-ticket-generator` 0.2.0, `ms-ticket-include-board` 0.2.0,
+  `ms-us-generator` 0.3.0 e `ms-prd-generator` 0.5.0. As subpastas não
+  mudam: `docs-dev/cr/`, `docs-dev/contexts/<ticket>/`, `docs-dev/ticket/`,
+  `docs-dev/us/` e `docs-dev/prd/`. O `ms-codereview` e o
+  `ms-context-raw-generator` passam a acrescentar `docs-dev/` ao
+  `.gitignore` do projeto. Artefato já gerado em `temp/` não é lido nem
+  reaproveitado: mover `temp/` para `docs-dev/` à mão (a linha `temp/` do
+  `.gitignore` do projeto pode então ser removida).
+
 ## [Pool 0.14.1] - 2026-12-03
 
 ### Corrigido

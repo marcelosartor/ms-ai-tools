@@ -7,7 +7,7 @@
 #   scripts/detect-checklists.sh <alvo>
 #
 # Lê checklists/index.json — dado, não código: adicionar checklist não
-# toca este script — e grava <base>/temp/cr/<alvo>/raw/checklists.json:
+# toca este script — e grava <base>/docs-dev/cr/<alvo>/raw/checklists.json:
 #
 #   { "load": ["frontend-react"], "why": {"frontend-react": "paths: src/x.tsx"},
 #     "variants": {"backend-node": ["nest", "fastify"]},
@@ -53,7 +53,7 @@ TARGET="${1:-}"
 command -v jq >/dev/null 2>&1 || { echo "'jq' não encontrado no PATH." >&2; exit 2; }
 
 SLUG="$(printf '%s' "$TARGET" | tr -c 'A-Za-z0-9._-' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')"
-RAW="$BASE_DIR/temp/cr/$SLUG/raw"
+RAW="$BASE_DIR/docs-dev/cr/$SLUG/raw"
 mkdir -p "$RAW"
 OUT="$RAW/checklists.json"
 

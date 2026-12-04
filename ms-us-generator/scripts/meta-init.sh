@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Cria o esqueleto de temp/us/us-<número>-meta.json (base = $SDD_BASE_DIR
+# Cria o esqueleto de docs-dev/us/us-<número>-meta.json (base = $SDD_BASE_DIR
 # ou o diretório atual): os metadados das US que dá para preencher sem IA.
 # A skill depois completa só o que ficou null, e só com o que o contexto
 # diz explicitamente.
@@ -28,7 +28,7 @@
 set -euo pipefail
 
 BASE_DIR="${SDD_BASE_DIR:-$PWD}"
-US_DIR="$BASE_DIR/temp/us"
+US_DIR="$BASE_DIR/docs-dev/us"
 
 CONFIG_DIR="${MS_AI_TOOLS_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/ms-ai-tools}"
 if [ -d "$CONFIG_DIR/bin" ]; then PATH="$CONFIG_DIR/bin:$PATH"; fi

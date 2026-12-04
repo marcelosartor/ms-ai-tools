@@ -31,7 +31,7 @@ if [ -f "$US_ID" ]; then
 else
   ok "id.sh do ms-us-generator ausente (skill instalada sozinha) — comparação pulada"
 fi
-mkdir -p "$WORK/temp/us"; touch "$WORK/temp/us/us-seq002-001-x.md"
+mkdir -p "$WORK/docs-dev/us"; touch "$WORK/docs-dev/us/us-seq002-001-x.md"
 assert_eq "PRD de texto continua a sequência das US" "seq003" "$(SDD_BASE_DIR="$WORK" "$SKILL_DIR/scripts/id.sh" --text)"
 
 echo "-- templates/prd.md --"

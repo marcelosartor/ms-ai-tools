@@ -36,28 +36,28 @@ echo "-- id.sh --"
 assert_eq "ticket vira o próprio id" "86ajrqjc7" "$("$S/id.sh" --ticket 86ajrqjc7)"
 assert_eq "arquivo vira slug" "fix-exemplo" "$("$S/id.sh" --file "/a/b/Fix Exemplo.md")"
 assert_eq "texto sem nada começa em seq001" "seq001" "$("$S/id.sh" --text)"
-mkdir -p "$P/temp/us" "$P/temp/prd"
-touch "$P/temp/us/us-seq003-001-fazer-algo.md" "$P/temp/prd/prd-seq001.md"
-assert_eq "sequencial olha temp/us/ também" "seq004" "$("$S/id.sh" --text)"
-touch "$P/temp/prd/prd-seq007.md"
+mkdir -p "$P/docs-dev/us" "$P/docs-dev/prd"
+touch "$P/docs-dev/us/us-seq003-001-fazer-algo.md" "$P/docs-dev/prd/prd-seq001.md"
+assert_eq "sequencial olha docs-dev/us/ também" "seq004" "$("$S/id.sh" --text)"
+touch "$P/docs-dev/prd/prd-seq007.md"
 assert_eq "sequencial usa o maior dos dois" "seq008" "$("$S/id.sh" --text)"
 assert_eq "sem flag é erro de uso" "2" "$("$S/id.sh" >/dev/null 2>&1; echo $?)"
-mkdir -p "$P/temp/ticket"; touch "$P/temp/ticket/ticket-seq009-001-x.md"
-assert_eq "sequencial olha temp/ticket/ também" "seq010" "$("$S/id.sh" --text)"
-assert_eq "arquivo de ticket do pool vira <número>-<seq>" "seq009-001" "$("$S/id.sh" --file "$P/temp/ticket/ticket-seq009-001-x.md")"
+mkdir -p "$P/docs-dev/ticket"; touch "$P/docs-dev/ticket/ticket-seq009-001-x.md"
+assert_eq "sequencial olha docs-dev/ticket/ também" "seq010" "$("$S/id.sh" --text)"
+assert_eq "arquivo de ticket do pool vira <número>-<seq>" "seq009-001" "$("$S/id.sh" --file "$P/docs-dev/ticket/ticket-seq009-001-x.md")"
 
 echo "-- us-files.sh --"
-assert_eq "nome com slug sem acento" "$P/temp/us/us-fix-001-cancelar-pedido-nao-pago.md" \
+assert_eq "nome com slug sem acento" "$P/docs-dev/us/us-fix-001-cancelar-pedido-nao-pago.md" \
   "$("$S/us-files.sh" name fix 001 "Cancelar pedido não pago")"
 assert_eq "sequência sem 3 dígitos é erro" "2" "$("$S/us-files.sh" name fix 1 x >/dev/null 2>&1; echo $?)"
-touch "$P/temp/us/us-fix-001-a.md" "$P/temp/us/us-fix-002-b.md" "$P/temp/us/us-fix-meta.json" \
-      "$P/temp/us/us-fix-exemplo-001-c.md" "$P/temp/us/us-fix-exemplo-meta.json"
+touch "$P/docs-dev/us/us-fix-001-a.md" "$P/docs-dev/us/us-fix-002-b.md" "$P/docs-dev/us/us-fix-meta.json" \
+      "$P/docs-dev/us/us-fix-exemplo-001-c.md" "$P/docs-dev/us/us-fix-exemplo-meta.json"
 assert_eq "list pega só o número exato" "3" "$("$S/us-files.sh" list fix | wc -l | tr -d ' ')"
 out="$("$S/us-files.sh" clean fix)"
 assert_eq "clean diz o que apagou" "3" "$(grep -c '^apagado: ' <<<"$out")"
-assert_eq "clean não toca outro número" "2" "$(ls "$P/temp/us" | grep -c '^us-fix-exemplo-')"
+assert_eq "clean não toca outro número" "2" "$(ls "$P/docs-dev/us" | grep -c '^us-fix-exemplo-')"
 assert_eq "list vazio depois do clean" "" "$("$S/us-files.sh" list fix)"
-touch "$P/temp/us/us-seq009-001-a.md" "$P/temp/us/us-seq009-001-001-b.md"
+touch "$P/docs-dev/us/us-seq009-001-a.md" "$P/docs-dev/us/us-seq009-001-001-b.md"
 assert_eq "US do número de um ticket (seq009-001) não entram no seq009" "us-seq009-001-a.md" \
   "$("$S/us-files.sh" list seq009 | xargs -n1 basename)"
 assert_eq "e são listadas no número delas" "us-seq009-001-001-b.md" \
@@ -68,7 +68,7 @@ cat > "$WORK/metadata.json" <<'JSON'
 {"board":"clickup","id":"86x","prioridade":"urgent","labels":["Mobile","bug"],"epico":"86pai"}
 JSON
 m="$("$S/meta-init.sh" 86x --origem ticket --ref 86x --board-metadata "$WORK/metadata.json")"
-assert_eq "grava em temp/us/" "$P/temp/us/us-86x-meta.json" "$m"
+assert_eq "grava em docs-dev/us/" "$P/docs-dev/us/us-86x-meta.json" "$m"
 assert_eq "status padrão" "Rascunho" "$(jq -r .campos.status.valor "$m")"
 assert_eq "urgent -> Must" "Must" "$(jq -r .campos.prioridade.valor "$m")"
 assert_eq "fonte da prioridade" "board" "$(jq -r .campos.prioridade.fonte "$m")"

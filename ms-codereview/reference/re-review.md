@@ -8,7 +8,7 @@ Lido no passo 2 do `SKILL.md`, só quando `raw/context-status.json` traz
 `previous_is_ancestor` (`true`/`false`/`null`), `previous_base_sha` e
 `base_moved` (`true`/`false`/`null`). Ao final de toda revisão — passo 12
 do procedimento — gravar o relatório completo em
-`temp/cr/<alvo>/report-<sha7 de head_sha>.md`, começando com dois blocos
+`docs-dev/cr/<alvo>/report-<sha7 de head_sha>.md`, começando com dois blocos
 fixos, machine-readable:
 
 ```

@@ -27,8 +27,8 @@ run_post() { # $1=diretório $2=head_sha_do_gh $3=api_exit -- resto=args do scri
 
 f4_json_valido_publica() {
   local d="$WORK/f4-valido"
-  mkdir -p "$d/temp/cr/42"
-  cat > "$d/temp/cr/42/review-abc1234.json" <<'EOF'
+  mkdir -p "$d/docs-dev/cr/42"
+  cat > "$d/docs-dev/cr/42/review-abc1234.json" <<'EOF'
 {"commit_id":"deadbeef","event":"COMMENT","body":"ok","comments":[{"path":"a.ts","line":1,"side":"RIGHT","body":"x"}]}
 EOF
   assert_exit "f4: JSON válido publica (commit_id bate)" "0" run_post "$d" "deadbeef" "0" "42"
@@ -36,8 +36,8 @@ EOF
 
 f4_sem_event_falha_uso() {
   local d="$WORK/f4-sem-event"
-  mkdir -p "$d/temp/cr/42"
-  cat > "$d/temp/cr/42/review-abc1234.json" <<'EOF'
+  mkdir -p "$d/docs-dev/cr/42"
+  cat > "$d/docs-dev/cr/42/review-abc1234.json" <<'EOF'
 {"commit_id":"deadbeef","body":"ok","comments":[]}
 EOF
   assert_exit "f4: sem event falha com exit 2" "2" run_post "$d" "deadbeef" "0" "42"
@@ -45,8 +45,8 @@ EOF
 
 f4_commit_id_divergente_falha() {
   local d="$WORK/f4-divergente"
-  mkdir -p "$d/temp/cr/42"
-  cat > "$d/temp/cr/42/review-abc1234.json" <<'EOF'
+  mkdir -p "$d/docs-dev/cr/42"
+  cat > "$d/docs-dev/cr/42/review-abc1234.json" <<'EOF'
 {"commit_id":"deadbeef","event":"APPROVE","body":"ok","comments":[]}
 EOF
   assert_exit "f4: commit_id divergente falha com exit 3" "3" run_post "$d" "outrocommit" "0" "42"

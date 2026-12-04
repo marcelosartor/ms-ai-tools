@@ -71,9 +71,9 @@ command -v jq >/dev/null 2>&1 || { echo "'jq' não encontrado no PATH." >&2; exi
 command -v git >/dev/null 2>&1 || { echo "'git' não encontrado no PATH." >&2; exit 2; }
 
 SLUG="$(printf '%s' "$TARGET" | tr -c 'A-Za-z0-9._-' '-' | sed 's/-\{2,\}/-/g; s/^-//; s/-$//')"
-RAW="$BASE_DIR/temp/cr/$SLUG/raw"
-WT="$BASE_DIR/temp/cr/$SLUG/wt"
-WT_BASE="$BASE_DIR/temp/cr/$SLUG/wt-base"
+RAW="$BASE_DIR/docs-dev/cr/$SLUG/raw"
+WT="$BASE_DIR/docs-dev/cr/$SLUG/wt"
+WT_BASE="$BASE_DIR/docs-dev/cr/$SLUG/wt-base"
 STATUS_FILE="$RAW/context-status.json"
 
 [ -f "$STATUS_FILE" ] || { echo "$STATUS_FILE não existe — rode fetch-context.sh primeiro" >&2; exit 2; }

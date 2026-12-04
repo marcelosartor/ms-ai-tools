@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 #
-# Arquivos de US de um <número>, em temp/us/ (base = $SDD_BASE_DIR ou o
+# Arquivos de US de um <número>, em docs-dev/us/ (base = $SDD_BASE_DIR ou o
 # diretório atual). Determinístico, para listar, apagar e nomear sempre do
 # mesmo jeito — é assim que uma regeneração não deixa US órfã para trás.
 #
 #   scripts/us-files.sh list  <número>               # US + meta.json existentes, um por linha
 #   scripts/us-files.sh clean <número>               # apaga os mesmos arquivos, imprime o que apagou
 #   scripts/us-files.sh name  <número> <seq> "<título>"
-#                                                    # -> temp/us/us-<número>-<seq>-<slug>.md
+#                                                    # -> docs-dev/us/us-<número>-<seq>-<slug>.md
 #
 # `list` e `clean` casam só us-<número>-NNN-*.md e us-<número>-meta.json:
 # o NNN de três dígitos logo depois do número impede que o <número> "fix"
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 BASE_DIR="${SDD_BASE_DIR:-$PWD}"
-US_DIR="$BASE_DIR/temp/us"
+US_DIR="$BASE_DIR/docs-dev/us"
 
 usage() {
   sed -n '7,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2

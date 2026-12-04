@@ -38,21 +38,21 @@ for other in ms-us-generator ms-prd-generator; do
   fi
 done
 ID="$SKILL_DIR/scripts/id.sh"
-mkdir -p "$WORK/temp/ticket"; touch "$WORK/temp/ticket/ticket-seq004-001-x.md"
+mkdir -p "$WORK/docs-dev/ticket"; touch "$WORK/docs-dev/ticket/ticket-seq004-001-x.md"
 assert_eq "texto continua a sequência dos tickets" "seq005" "$(SDD_BASE_DIR="$WORK" "$ID" --text)"
-assert_eq "arquivo de ticket do pool vira <número>-<seq>" "seq004-001" "$("$ID" --file temp/ticket/ticket-seq004-001-cancelar-pedido.md)"
+assert_eq "arquivo de ticket do pool vira <número>-<seq>" "seq004-001" "$("$ID" --file docs-dev/ticket/ticket-seq004-001-cancelar-pedido.md)"
 assert_eq "arquivo comum continua em slug" "ticket-avulso" "$("$ID" --file "Ticket Avulso.md")"
 
 echo "-- ticket-files.sh --"
 TF="$SKILL_DIR/scripts/ticket-files.sh"
-assert_eq "nome com slug sem acento" "$WORK/temp/ticket/ticket-fix-002-cancelar-pedido-nao-pago.md" \
+assert_eq "nome com slug sem acento" "$WORK/docs-dev/ticket/ticket-fix-002-cancelar-pedido-nao-pago.md" \
   "$(SDD_BASE_DIR="$WORK" "$TF" name fix 002 "Cancelar pedido não pago")"
-touch "$WORK/temp/ticket/ticket-fix-001-a.md" "$WORK/temp/ticket/ticket-fix-exemplo-001-b.md"
+touch "$WORK/docs-dev/ticket/ticket-fix-001-a.md" "$WORK/docs-dev/ticket/ticket-fix-exemplo-001-b.md"
 assert_eq "list não pega número que só começa igual" "ticket-fix-001-a.md" \
   "$(SDD_BASE_DIR="$WORK" "$TF" list fix | xargs -n1 basename)"
 SDD_BASE_DIR="$WORK" "$TF" clean fix >/dev/null
 assert_eq "clean apaga só o número pedido" "ticket-fix-exemplo-001-b.md ticket-seq004-001-x.md" \
-  "$(ls "$WORK/temp/ticket" | tr '\n' ' ' | sed 's/ $//')"
+  "$(ls "$WORK/docs-dev/ticket" | tr '\n' ' ' | sed 's/ $//')"
 SDD_BASE_DIR="$WORK" "$TF" name fix 1 "x" >/dev/null 2>&1
 assert_eq "sequência sem 3 dígitos é erro" "2" "$?"
 
